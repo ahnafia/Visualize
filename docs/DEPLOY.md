@@ -9,7 +9,7 @@
 Browsers refuse the microphone without HTTPS, so something must provide it. With Docker and a domain pointing at the server:
 
 ```bash
-cp .env.example .env    # set ANTHROPIC_API_KEY, CHALK_CREATE_TOKEN and CHALK_DOMAIN
+cp .env.example .env    # set ANTHROPIC_API_KEY (or LUMINAL_API_KEY), CHALK_CREATE_TOKEN and CHALK_DOMAIN
 npm run models          # optional
 docker compose up -d
 ```

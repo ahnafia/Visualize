@@ -19,6 +19,10 @@ Speech recognition, computation and drawing run on your machine and cost nothing
 
 Add about $0.20 an hour for background guesses, and $0.04 each time more than five minutes pass without a request, because the instructions are then cached again.
 
+Requests now start at the first short pause and are dropped if you go on talking. A dropped request still costs its input and whatever was written so far; this is not in the table.
+
+With Luminal the panel shows tokens only, unless `LUMINAL_PRICE` gives the price per million input and output tokens.
+
 Biggest uncertainty: answer length. If answers average 1,000 tokens, the mixed hour is about $7.
 
 To spend less: `CHALK_PREDICT=off`; `CHALK_MODEL=claude-sonnet-5-6` for about half (quality on this task unknown, so run `npm run eval -- --model` with each); or add phrases for sentences you use often ([EXTENDING](EXTENDING.md)). The evaluation itself makes roughly 100 requests, so about $1–2.

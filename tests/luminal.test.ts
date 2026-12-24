@@ -1,0 +1,25 @@
+/** The Luminal adapter against a local server that speaks the same protocol. This checks the plumbing, not the service or its models. */
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { afterEach, describe, expect, it } from 'vitest';
+import { Board } from '../src/core/index.ts';
+import { Conductor, type Event } from '../src/lang/conductor.ts';
+import { luminal, Thoughts } from '../src/server/luminal.ts';
+import { planner } from '../src/server/provider.ts';
+let srv: Server | undefined; afterEach(() => { srv?.closeAllConnections(); srv?.close(); });
+type Seen = { url?: string; auth?: string; body: any };
+async function serve(on: (n: number, r: ServerResponse, q: Seen) => void) { const seen: Seen[] = []; srv = createServer((q: IncomingMessage, r) => { let b = ''; q.on('data', d => (b += d)); q.on('end', () => { const s = { url: q.url, auth: q.headers.authorization, body: JSON.parse(b) }; seen.push(s); on(seen.length, r, s); }); }); await new Promise<void>(ok => srv!.listen(0, '127.0.0.1', ok)); return { seen, base: `http://127.0.0.1:${(srv.address() as any).port}/v1` }; }
+const sse = (r: ServerResponse, parts: string[], end: object = { choices: [], usage: { prompt_tokens: 100, completion_tokens: 20, prompt_tokens_details: { cached_tokens: 80 } } }) => { r.writeHead(200, { 'content-type': 'text/event-stream' }); for (const p of parts) r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: p } }] })}\n\n`); r.write(`data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'stop' }] })}\n\n`); r.write(`data: ${JSON.stringify(end)}\n\ndata: [DONE]\n\n`); r.end(); };
+const op = '{"op":"create","id":"t","type":"text","props":{"text":"drawn"}}\n';
+const run = async (base: string, extra: any = {}) => { const b = new Board(), ev: Event[] = []; const c = new Conductor(b, { model: luminal({ key: 'k', base, plan: 'm', ...extra }), predict: false, emit: e => ev.push(e) }); c.say('The zeitgeist shaped everything they wrote'); while (c.busy) await new Promise(r => setTimeout(r, 5)); return { b, ev, c }; };
+describe('Luminal', () => {
+  it('draws from a stream cut at awkward places, ignoring thoughts, and counts tokens', async () => {
+    const s = await serve((_, r) => sse(r, ['<thi', 'nk>maybe {"op":"clear"}</th', 'ink>', op.slice(0, 25), op.slice(25)])); const { b, c } = await run(s.base, { price: [1, 2] }); expect(b.node('t')!.props.text).toBe('drawn'); expect(b.nodes()).toHaveLength(1);
+    expect(s.seen[0]).toMatchObject({ url: '/v1/chat/completions', auth: 'Bearer k', body: { model: 'm', stream: true } }); expect(s.seen[0].body.messages.map((m: any) => m.role)).toEqual(['system', 'user']); expect(c.usage).toMatchObject({ input: 20, cacheRead: 80, output: 20 }); expect(c.usage.usd).toBeCloseTo(0.00014, 8);
+  });
+  it('waits out a short rate limit once', async () => { const s = await serve((n, r) => (n === 1 ? r.writeHead(429, { 'retry-after': '0' }).end() : sse(r, [op]))); const { b } = await run(s.base); expect(b.node('t')).toBeTruthy(); expect(s.seen).toHaveLength(2); });
+  it('drops an option the service rejects', async () => { const s = await serve((n, r) => (n === 1 ? r.writeHead(400).end('unknown field stream_options') : sse(r, [op]))); const { b } = await run(s.base); expect(b.node('t')).toBeTruthy(); expect(s.seen[1].body.stream_options).toBeUndefined(); });
+  it('says plainly what is wrong with a key, and never repeats the key', async () => { const s = await serve((_, r) => r.writeHead(401).end('bad key k')); const { ev } = await run(s.base); const t = ev.flatMap(e => (e.t === 'notice' ? [e.text] : [])).join(); expect(t).toMatch(/key was not accepted/); expect(s.seen).toHaveLength(1); });
+  it('stops when the speaker cancels', async () => { let closed = false; const s = await serve((_, r) => { r.on('close', () => (closed = true)); r.writeHead(200); r.write(`data: ${JSON.stringify({ choices: [{ delta: { content: op } }] })}\n\n`); }); const b = new Board(); const c = new Conductor(b, { model: luminal({ key: 'k', base: s.base, plan: 'm' }), predict: false }); c.say('The zeitgeist shaped everything they wrote'); while (!b.node('t')) await new Promise(r => setTimeout(r, 5)); c.say('scratch that'); await new Promise(r => setTimeout(r, 60)); expect(b.nodes()).toHaveLength(0); expect(closed).toBe(true); });
+  it('splits thoughts from text whatever the chunking', () => { const src = 'a<think>b{</think>c<b>d'; for (let k = 1; k < 9; k++) { const t = new Thoughts(); let o = ''; for (let i = 0; i < src.length; i += k) o += t.push(src.slice(i, i + k)); expect(o + t.end()).toBe('ac<b>d'); } });
+  it('is chosen by its key, by CHALK_PROVIDER, and never when switched off', () => { expect(planner({ LUMINAL_API_KEY: 'k', CHALK_PROVIDER: 'luminal', LUMINAL_MODEL: 'x' })!.name).toBe('x'); expect(planner({ LUMINAL_API_KEY: 'k', CHALK_MODEL: 'off' })).toBeUndefined(); expect(planner({ CHALK_PROVIDER: 'luminal' })).toBeUndefined(); expect(() => planner({ CHALK_PROVIDER: 'other' })).toThrow(/luminal or claude/); });
+});

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T06:54:01.883Z",
+ "at": "2026-12-24T23:42:03.804Z",
  "planner": null,
  "dev": {
   "by": {
@@ -62,7 +62,7 @@
    "name": "gaussian integral",
    "pass": true,
    "needsModel": false,
-   "ms": 58.43635800000004
+   "ms": 160.05278799999996
   },
   {
    "set": "dev",
@@ -70,7 +70,7 @@
    "name": "basel sum",
    "pass": true,
    "needsModel": false,
-   "ms": 41.674327999999946
+   "ms": 99.67871400000013
   },
   {
    "set": "dev",
@@ -78,7 +78,7 @@
    "name": "sinc limit",
    "pass": true,
    "needsModel": false,
-   "ms": 7.304696000000035
+   "ms": 17.5725980000002
   },
   {
    "set": "dev",
@@ -86,7 +86,7 @@
    "name": "translate address",
    "pass": true,
    "needsModel": false,
-   "ms": 1.785024999999905
+   "ms": 17.92887799999994
   },
   {
    "set": "dev",
@@ -94,7 +94,7 @@
    "name": "page fault",
    "pass": true,
    "needsModel": false,
-   "ms": 0.8318649999999934
+   "ms": 10.973952999999938
   },
   {
    "set": "dev",
@@ -102,7 +102,7 @@
    "name": "determinant",
    "pass": true,
    "needsModel": false,
-   "ms": 7.700238000000013
+   "ms": 24.670572999999877
   },
   {
    "set": "dev",
@@ -110,7 +110,7 @@
    "name": "water",
    "pass": true,
    "needsModel": false,
-   "ms": 4.032096000000024
+   "ms": 8.939761999999973
   },
   {
    "set": "dev",
@@ -118,7 +118,7 @@
    "name": "one sigma",
    "pass": true,
    "needsModel": false,
-   "ms": 5.8029450000000224
+   "ms": 12.968016999999918
   },
   {
    "set": "dev",
@@ -126,7 +126,7 @@
    "name": "xor learned",
    "pass": true,
    "needsModel": false,
-   "ms": 64.94948599999998
+   "ms": 162.06151999999997
   },
   {
    "set": "dev",
@@ -134,7 +134,7 @@
    "name": "combustion balances",
    "pass": true,
    "needsModel": false,
-   "ms": 4.344938999999954
+   "ms": 21.322065000000293
   },
   {
    "set": "dev",
@@ -142,7 +142,7 @@
    "name": "binary search finds",
    "pass": true,
    "needsModel": false,
-   "ms": 1.3255960000000186
+   "ms": 5.711418000000322
   },
   {
    "set": "dev",
@@ -150,7 +150,7 @@
    "name": "chord",
    "pass": true,
    "needsModel": false,
-   "ms": 1.5270140000000083
+   "ms": 2.4750449999996817
   },
   {
    "set": "dev",
@@ -158,7 +158,7 @@
    "name": "area under sine",
    "pass": true,
    "needsModel": false,
-   "ms": 6.5191710000000285
+   "ms": 15.711437999999816
   },
   {
    "set": "dev",
@@ -166,7 +166,7 @@
    "name": "tangent slope",
    "pass": true,
    "needsModel": false,
-   "ms": 4.997371000000044
+   "ms": 11.486671000000115
   },
   {
    "set": "dev",
@@ -174,7 +174,7 @@
    "name": "wrong determinant is flagged",
    "pass": true,
    "needsModel": false,
-   "ms": 7.3880550000000085
+   "ms": 8.5162320000004
   },
   {
    "set": "dev",
@@ -182,7 +182,7 @@
    "name": "wrong sum is flagged",
    "pass": true,
    "needsModel": false,
-   "ms": 0.80968299999995
+   "ms": 0.9623169999999845
   },
   {
    "set": "dev",
@@ -190,7 +190,7 @@
    "name": "right claim is not flagged",
    "pass": true,
    "needsModel": false,
-   "ms": 1.9890710000000809
+   "ms": 2.2732129999999415
   },
   {
    "set": "dev",
@@ -198,7 +198,7 @@
    "name": "architecture",
    "pass": true,
    "needsModel": false,
-   "ms": 1.7737750000000005
+   "ms": 1.850803000000269
   },
   {
    "set": "dev",
@@ -206,7 +206,7 @@
    "name": "feed",
    "pass": true,
    "needsModel": false,
-   "ms": 23.069054999999935
+   "ms": 35.30456099999992
   },
   {
    "set": "dev",
@@ -214,7 +214,7 @@
    "name": "vector",
    "pass": true,
    "needsModel": false,
-   "ms": 2.5715000000000146
+   "ms": 4.136743000000024
   },
   {
    "set": "dev",
@@ -222,7 +222,7 @@
    "name": "raft size",
    "pass": true,
    "needsModel": false,
-   "ms": 3.536474999999996
+   "ms": 10.422145
   },
   {
    "set": "dev",
@@ -230,7 +230,7 @@
    "name": "street",
    "pass": true,
    "needsModel": false,
-   "ms": 2.8561560000000554
+   "ms": 7.7611839999999575
   },
   {
    "set": "dev",
@@ -238,7 +238,7 @@
    "name": "supply shift",
    "pass": true,
    "needsModel": false,
-   "ms": 8.156260999999972
+   "ms": 15.876025000000027
   },
   {
    "set": "dev",
@@ -246,7 +246,7 @@
    "name": "relation",
    "pass": true,
    "needsModel": false,
-   "ms": 5.872595000000047
+   "ms": 9.264200999999957
   },
   {
    "set": "dev",
@@ -254,7 +254,7 @@
    "name": "stages",
    "pass": true,
    "needsModel": false,
-   "ms": 2.374727000000007
+   "ms": 2.0106989999999314
   },
   {
    "set": "dev",
@@ -262,7 +262,7 @@
    "name": "timeline",
    "pass": true,
    "needsModel": false,
-   "ms": 1.0260250000000042
+   "ms": 1.5796900000000278
   },
   {
    "set": "dev",
@@ -270,7 +270,7 @@
    "name": "pendulum",
    "pass": true,
    "needsModel": false,
-   "ms": 34.78755000000001
+   "ms": 96.92862100000002
   },
   {
    "set": "dev",
@@ -278,7 +278,7 @@
    "name": "hold the answer",
    "pass": true,
    "needsModel": false,
-   "ms": 1.8469009999998889
+   "ms": 3.3461159999997108
   },
   {
    "set": "dev",
@@ -286,7 +286,7 @@
    "name": "say nothing",
    "pass": true,
    "needsModel": false,
-   "ms": 1.8025370000000294
+   "ms": 2.854736999999659
   },
   {
    "set": "dev",
@@ -294,7 +294,7 @@
    "name": "arrow",
    "pass": true,
    "needsModel": false,
-   "ms": 2.9728439999998955
+   "ms": 2.975130000000263
   },
   {
    "set": "dev",
@@ -302,7 +302,7 @@
    "name": "goes through",
    "pass": true,
    "needsModel": false,
-   "ms": 1.2147729999999228
+   "ms": 3.211525000000165
   },
   {
    "set": "dev",
@@ -310,7 +310,7 @@
    "name": "period",
    "pass": true,
    "needsModel": false,
-   "ms": 0.6004210000000967
+   "ms": 0.5820880000001125
   },
   {
    "set": "dev",
@@ -318,7 +318,7 @@
    "name": "cause",
    "pass": true,
    "needsModel": false,
-   "ms": 1.9824730000000272
+   "ms": 1.3908120000000963
   },
   {
    "set": "dev",
@@ -326,7 +326,7 @@
    "name": "get rid of the shading",
    "pass": true,
    "needsModel": false,
-   "ms": 3.5698480000000927
+   "ms": 5.108622999999625
   },
   {
    "set": "dev",
@@ -334,7 +334,7 @@
    "name": "take the damping away",
    "pass": true,
    "needsModel": false,
-   "ms": 30.82822299999998
+   "ms": 98.81839200000013
   },
   {
    "set": "dev",
@@ -342,7 +342,7 @@
    "name": "hide and bring back",
    "pass": true,
    "needsModel": false,
-   "ms": 15.151409999999942
+   "ms": 33.25169400000004
   },
   {
    "set": "dev",
@@ -350,7 +350,7 @@
    "name": "plane to space",
    "pass": true,
    "needsModel": false,
-   "ms": 64.49912299999983
+   "ms": 124.18419600000016
   },
   {
    "set": "dev",
@@ -358,7 +358,7 @@
    "name": "swap and restore",
    "pass": true,
    "needsModel": false,
-   "ms": 0.9570599999999558
+   "ms": 2.220698000000084
   },
   {
    "set": "dev",
@@ -366,7 +366,7 @@
    "name": "compare worlds",
    "pass": true,
    "needsModel": false,
-   "ms": 14.157423000000108
+   "ms": 29.703268000000207
   },
   {
    "set": "dev",
@@ -374,7 +374,7 @@
    "name": "leader isolated",
    "pass": true,
    "needsModel": false,
-   "ms": 1.439677999999958
+   "ms": 1.5246640000000298
   },
   {
    "set": "dev",
@@ -382,7 +382,7 @@
    "name": "bring back",
    "pass": true,
    "needsModel": false,
-   "ms": 2.8937670000000253
+   "ms": 4.122180999999728
   },
   {
    "set": "dev",
@@ -390,7 +390,7 @@
    "name": "keep only",
    "pass": true,
    "needsModel": false,
-   "ms": 4.248706000000084
+   "ms": 6.294182999999975
   },
   {
    "set": "dev",
@@ -398,7 +398,7 @@
    "name": "undo twice",
    "pass": true,
    "needsModel": false,
-   "ms": 6.734482000000071
+   "ms": 12.747569999999996
   },
   {
    "set": "dev",
@@ -406,7 +406,7 @@
    "name": "correction",
    "pass": true,
    "needsModel": false,
-   "ms": 3.045859999999948
+   "ms": 8.670579000000089
   },
   {
    "set": "dev",
@@ -414,7 +414,7 @@
    "name": "pronoun",
    "pass": true,
    "needsModel": false,
-   "ms": 30.26112799999987
+   "ms": 41.19398200000023
   },
   {
    "set": "dev",
@@ -422,7 +422,7 @@
    "name": "vanishing point",
    "pass": true,
    "needsModel": false,
-   "ms": 1.7338509999999587
+   "ms": 3.092454000000089
   },
   {
    "set": "dev",
@@ -430,7 +430,7 @@
    "name": "network",
    "pass": true,
    "needsModel": false,
-   "ms": 1.0015630000000328
+   "ms": 2.587330999999722
   },
   {
    "set": "dev",
@@ -438,7 +438,7 @@
    "name": "paging",
    "pass": true,
    "needsModel": false,
-   "ms": 0.680650999999898
+   "ms": 1.0330920000001242
   },
   {
    "set": "dev",
@@ -446,7 +446,7 @@
    "name": "raft",
    "pass": true,
    "needsModel": false,
-   "ms": 0.6999269999998887
+   "ms": 1.5248599999999897
   },
   {
    "set": "dev",
@@ -454,7 +454,7 @@
    "name": "molecules",
    "pass": true,
    "needsModel": false,
-   "ms": 3.4766829999998663
+   "ms": 9.302400000000034
   },
   {
    "set": "dev",
@@ -462,7 +462,7 @@
    "name": "street",
    "pass": true,
    "needsModel": false,
-   "ms": 1.1588349999999537
+   "ms": 2.9682190000003175
   },
   {
    "set": "dev",
@@ -470,7 +470,7 @@
    "name": "orbits",
    "pass": true,
    "needsModel": false,
-   "ms": 2.743009000000029
+   "ms": 15.081188000000111
   },
   {
    "set": "dev",
@@ -478,7 +478,7 @@
    "name": "linear algebra",
    "pass": true,
    "needsModel": false,
-   "ms": 3.4845569999999952
+   "ms": 5.715415000000121
   },
   {
    "set": "dev",
@@ -486,7 +486,7 @@
    "name": "market",
    "pass": true,
    "needsModel": false,
-   "ms": 6.2304630000001
+   "ms": 9.680218999999852
   },
   {
    "set": "dev",
@@ -494,7 +494,7 @@
    "name": "search",
    "pass": true,
    "needsModel": false,
-   "ms": 0.6983770000001641
+   "ms": 6.90509800000018
   },
   {
    "set": "dev",
@@ -502,7 +502,7 @@
    "name": "calculus",
    "pass": true,
    "needsModel": false,
-   "ms": 9.887955000000147
+   "ms": 10.58115799999996
   },
   {
    "set": "heldout",
@@ -510,7 +510,7 @@
    "name": "network, loosely",
    "pass": true,
    "needsModel": false,
-   "ms": 1.0222959999998693
+   "ms": 1.2883919999999307
   },
   {
    "set": "heldout",
@@ -518,7 +518,7 @@
    "name": "plot, terse",
    "pass": true,
    "needsModel": false,
-   "ms": 3.423657999999932
+   "ms": 2.9082659999999123
   },
   {
    "set": "heldout",
@@ -526,7 +526,7 @@
    "name": "cluster",
    "pass": true,
    "needsModel": false,
-   "ms": 0.7543559999999161
+   "ms": 0.8655829999997877
   },
   {
    "set": "heldout",
@@ -534,7 +534,7 @@
    "name": "ammonia",
    "pass": true,
    "needsModel": false,
-   "ms": 1.7324799999998959
+   "ms": 1.7621070000000145
   },
   {
    "set": "heldout",
@@ -542,7 +542,7 @@
    "name": "spring",
    "pass": true,
    "needsModel": false,
-   "ms": 29.02745999999979
+   "ms": 44.075528000000304
   },
   {
    "set": "heldout",
@@ -550,7 +550,7 @@
    "name": "gaussian",
    "pass": true,
    "needsModel": false,
-   "ms": 1.133638000000019
+   "ms": 2.725100999999995
   },
   {
    "set": "heldout",
@@ -558,7 +558,7 @@
    "name": "chitchat",
    "pass": true,
    "needsModel": false,
-   "ms": 0.3858459999999013
+   "ms": 0.7720580000000155
   },
   {
    "set": "heldout",
@@ -567,7 +567,7 @@
    "pass": false,
    "needsModel": false,
    "why": "nothing drawn",
-   "ms": 0.22306299999991097
+   "ms": 0.4954939999997805
   },
   {
    "set": "heldout",
@@ -576,7 +576,7 @@
    "pass": false,
    "needsModel": false,
    "why": "nothing drawn",
-   "ms": 0.1580380000000332
+   "ms": 0.3776660000003176
   },
   {
    "set": "heldout",
@@ -585,7 +585,7 @@
    "pass": false,
    "needsModel": false,
    "why": "nothing drawn",
-   "ms": 0.21157999999991262
+   "ms": 0.37558400000034453
   },
   {
    "set": "heldout",
@@ -594,7 +594,7 @@
    "pass": false,
    "needsModel": false,
    "why": "nothing drawn",
-   "ms": 0.165520000000015
+   "ms": 0.3079490000000078
   },
   {
    "set": "heldout",
@@ -602,7 +602,7 @@
    "name": "e major",
    "pass": true,
    "needsModel": false,
-   "ms": 0.8600569999998697
+   "ms": 1.3876739999996062
   },
   {
    "set": "heldout",
@@ -610,7 +610,7 @@
    "name": "thicker rectangles",
    "pass": true,
    "needsModel": false,
-   "ms": 4.3801440000002
+   "ms": 5.747628000000077
   },
   {
    "set": "heldout",
@@ -618,7 +618,7 @@
    "name": "less gravity",
    "pass": true,
    "needsModel": false,
-   "ms": 30.429949999999963
+   "ms": 67.17410700000028
   },
   {
    "set": "heldout",
@@ -627,7 +627,7 @@
    "pass": false,
    "needsModel": false,
    "why": "molecule,molecule",
-   "ms": 1.974181999999928
+   "ms": 6.741771999999855
   },
   {
    "set": "heldout",
@@ -635,7 +635,7 @@
    "name": "integral two",
    "pass": true,
    "needsModel": false,
-   "ms": 2.727769999999964
+   "ms": 4.999433999999837
   },
   {
    "set": "heldout",
@@ -643,7 +643,7 @@
    "name": "geometric",
    "pass": true,
    "needsModel": false,
-   "ms": 26.629174999999805
+   "ms": 35.43408900000031
   },
   {
    "set": "heldout",
@@ -651,7 +651,7 @@
    "name": "quadratic roots",
    "pass": true,
    "needsModel": false,
-   "ms": 5.993231999999807
+   "ms": 19.046657000000323
   },
   {
    "set": "heldout",
@@ -659,7 +659,7 @@
    "name": "bad arithmetic",
    "pass": true,
    "needsModel": false,
-   "ms": 0.43998999999985244
+   "ms": 0.7503990000000158
   },
   {
    "set": "heldout",
@@ -667,7 +667,7 @@
    "name": "bad derivative",
    "pass": true,
    "needsModel": false,
-   "ms": 5.354714000000058
+   "ms": 13.585381999999754
   },
   {
    "set": "heldout",
@@ -675,7 +675,7 @@
    "name": "methane",
    "pass": true,
    "needsModel": false,
-   "ms": 0.6509890000002088
+   "ms": 0.6036250000001928
   },
   {
    "set": "heldout",
@@ -683,7 +683,7 @@
    "name": "paging, larger",
    "pass": true,
    "needsModel": false,
-   "ms": 0.6728650000000016
+   "ms": 0.6144630000003417
   },
   {
    "set": "heldout",
@@ -691,7 +691,7 @@
    "name": "activation tour",
    "pass": true,
    "needsModel": false,
-   "ms": 0.7753520000001117
+   "ms": 1.031492999999955
   },
   {
    "set": "heldout",
@@ -699,7 +699,7 @@
    "name": "scheduler switch",
    "pass": true,
    "needsModel": false,
-   "ms": 1.4470370000001367
+   "ms": 1.368688999999904
   },
   {
    "set": "heldout",
@@ -707,7 +707,7 @@
    "name": "crash",
    "pass": true,
    "needsModel": false,
-   "ms": 1.0531330000001162
+   "ms": 1.0820490000000973
   },
   {
    "set": "heldout",
@@ -716,7 +716,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.37272399999983463
+   "ms": 0.39731099999971775
   },
   {
    "set": "heldout",
@@ -725,7 +725,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.7948619999999664
+   "ms": 0.8694519999999102
   },
   {
    "set": "heldout",
@@ -734,7 +734,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.2841040000000703
+   "ms": 0.2962720000000445
   },
   {
    "set": "heldout",
@@ -743,7 +743,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.25056500000005144
+   "ms": 0.29741199999989476
   },
   {
    "set": "heldout",
@@ -752,7 +752,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.3004320000000007
+   "ms": 0.3070389999998042
   },
   {
    "set": "heldout",
@@ -761,7 +761,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.3014570000000276
+   "ms": 0.2786999999998443
   },
   {
    "set": "heldout",
@@ -770,7 +770,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 1.215296999999964
+   "ms": 0.28161299999965195
   },
   {
    "set": "heldout",
@@ -779,7 +779,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.2865140000001247
+   "ms": 0.3317699999997785
   },
   {
    "set": "heldout",
@@ -788,7 +788,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.41752999999994245
+   "ms": 3.905456999999842
   },
   {
    "set": "heldout",
@@ -797,7 +797,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.2628340000001117
+   "ms": 0.27154799999971146
   },
   {
    "set": "heldout",
@@ -806,7 +806,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.2597129999999197
+   "ms": 0.26073200000018915
   },
   {
    "set": "heldout",
@@ -815,7 +815,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.3705959999999777
+   "ms": 0.3716709999998784
   },
   {
    "set": "heldout",
@@ -824,7 +824,7 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.4844460000001618
+   "ms": 0.49788000000035026
   },
   {
    "set": "heldout",
@@ -833,23 +833,23 @@
    "pass": false,
    "needsModel": true,
    "why": "nothing drawn",
-   "ms": 0.3146759999999631
+   "ms": 0.29429099999970276
   },
   {
    "set": "dev",
    "dim": "responsiveness",
-   "name": "interpreter p50 under 16 ms (1)",
+   "name": "interpreter p50 under 16 ms (2)",
    "pass": true,
    "needsModel": false,
-   "ms": 1.439677999999958
+   "ms": 2.246291999999812
   },
   {
    "set": "dev",
    "dim": "responsiveness",
-   "name": "interpreter p95 under 100 ms (30)",
+   "name": "interpreter p95 under 100 ms (44)",
    "pass": true,
    "needsModel": false,
-   "ms": 30.26112799999987
+   "ms": 44.075528000000304
   }
  ]
 }

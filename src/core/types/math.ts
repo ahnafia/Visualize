@@ -96,7 +96,7 @@ defineType({
       if (!k.def.drawOn) continue; const kk = { ...k, hue: k.p.color ? 0 : ci++, frame: F, get: c.get }; const ms = k.def.drawOn(kk);
       for (const g of k.ghosts) mk.push(...k.def.drawOn({ ...kk, p: g.p, out: g.out }).filter(m => m.t !== 'text' && !m.k.startsWith('#')).map((m, i) => ({ ...m, k: `${k.id}~${i}${m.k}`, o: (m.o ?? 1) * 0.28, clip: three ? undefined : clip, ...(m.t === 'path' ? { dash: [6, 5] } : {}) } as Mark)));
       for (const m of ms) {
-        if (m.k.startsWith('#')) { const g = m as any; tags.push({ ...g.tag, k: `${k.id}:${m.k}`, part: k.id }); continue; }
+        if (m.k.startsWith('#')) { const g = m as any; tags.push({ ...g.tag, k: `${k.id}:${m.k}`, part: g.tag.part ? `${k.id}.${g.tag.part}` : k.id }); continue; }
         if (m.k.startsWith('!')) { handles.push({ ...(m as any).handle, id: k.id }); continue; }
         if (m.t === 'path' && m.p.length === 4) avoid.push(...seg(m.p[0], m.p[1], m.p[2], m.p[3]));
         else if (m.t === 'path' && !m.close) for (let i = 0; i < m.p.length; i += 8) if (m.p[i] === m.p[i]) avoid.push([m.p[i] - 5, m.p[i + 1] - 5, 10, 10]);
@@ -229,7 +229,7 @@ defineType({
   drawOn: k => {
     const { p, out, frame: F, t } = k; const u = Number.isFinite(t) && out.dur ? Math.min(1, t / out.dur) : 1; const c: Color = p.color ?? 'yellow'; const x = p.sweep ? p.sweep[0] + (p.sweep[1] - p.sweep[0]) * (Number.isFinite(t) ? u : 0.7) : p.x; const y = out.f(x), m = out.at(x); const L = (F.x[1] - F.x[0]) * 0.42; const [a, b] = F.at(x, y); const ln = (id: string, sl: number, cc: Color, w: number, o = {}) => M.line(id, ...F.at(x - L, y - L * sl), ...F.at(x + L, y + L * sl), cc, w, { z: 7, ...o });
     const o: Mark[] = []; if (p.h) { const h = p.h * (Number.isFinite(t) ? (1 - u) ** 2 : 1); if (Math.abs(h) > 1e-3) { const y2 = out.f(x + h), sm = (y2 - y) / h; const q = F.at(x + h, y2); o.push(ln('sec', sm, 'coral', 2.4), M.path('rr', [a, b, F.at(x + h, y)[0], b, ...q], { stroke: 'coral', w: 1.6, dash: [5, 4], z: 6 }), M.circle('q', ...q, 5.5, { fill: 'coral', fo: 1, z: 8 }), tag('sm', ...q, `\\frac{\\Delta y}{\\Delta x}=${num(sm, 3)}`, 'coral', { math: true, size: 17 })); } }
-    o.push(ln('t', m, c, 3, { o: p.h && !Number.isFinite(t) ? 0.8 : 1 }), M.circle('p', a, b, 6, { fill: c, fo: 1, z: 9 }), tag('m', a, b, `\\text{slope }${num(m, 3)}`, c, { math: true, size: 18, dir: m > 0 ? [-1, -1] : [1, -1], r: 12 })); return o;
+    o.push(ln('t', m, c, 3, { o: p.h && !Number.isFinite(t) ? 0.8 : 1 }), M.circle('p', a, b, 6, { fill: c, fo: 1, z: 9 }), tag('m', a, b, `\\text{slope }${num(m, 3)}`, c, { math: true, size: 18, dir: m > 0 ? [-1, -1] : [1, -1], r: 12, part: 'slope' })); return o;
   },
 });
 defineType({

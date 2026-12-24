@@ -7,7 +7,7 @@ import { paint } from './paint.ts';
 import { FONT, PALETTE, type Theme } from './theme.ts';
 
 interface Actor {
-  id: Id; from: Map<string, Mark>; d: Drawing; key: string; t0: number; ms: number; intro: boolean; x: number; y: number; fx: number; fy: number; k: number; fk: number; gone?: boolean;
+  id: Id; from: Map<string, Mark>; d: Drawing; key: string; t0: number; ms: number; intro: boolean; x: number; y: number; fx: number; fy: number; k: number; fk: number; gone?: boolean; type: string; /** what it was before it left, in case it comes straight back: a sentence revised while it is being spoken removes and redraws */ was?: { d: Drawing; playing: boolean };
   /** play clock, in seconds of the object's own time */ at: number; playing: boolean; rate: number; end: number; playSeq: number; shown: Shown[]; view: { yaw?: number; pitch?: number }; fromOut?: any; settled: boolean;
 }
 export interface Hit { id: Id; root: Id; part?: string; handle?: Handle; x: number; y: number; scrub?: number; toggle?: boolean }
@@ -33,20 +33,21 @@ export class Stage {
     const now = performance.now(); const live = new Set<Id>(); const changed: Id[] = [];
     for (const n of this.board.roots()) {
       if (!n.pos) continue; live.add(n.id); const key = this.sig(n); let a = this.actors.get(n.id); const k = n.collapsed ? 0.4 : 1;
+      let kept = false; if (a?.gone && a.was && a.type === n.type && now - a.t0 < 350 && !instant) { Object.assign(a, a.was, { gone: undefined, was: undefined, settled: false }); }
       if (!a || a.gone) {
-        const d = this.board.drawing(n.id); a = { id: n.id, from: new Map(), d, key, t0: now, ms: instant || this.reduced ? 1 : Math.min(1500, 650 + d.marks.length * 1.2), intro: true, x: n.pos.x, y: n.pos.y, fx: n.pos.x, fy: n.pos.y, k, fk: k, at: d.dur && !instant ? 0 : Infinity, playing: !!d.dur && !instant && !this.reduced, rate: 1, end: d.dur ?? 0, playSeq: n.play?.seq ?? 0, shown: [], view: {}, settled: false };
+        const d = this.board.drawing(n.id); a = { id: n.id, type: n.type, from: new Map(), d, key, t0: now, ms: instant || this.reduced ? 1 : Math.min(1500, 650 + d.marks.length * 1.2), intro: true, x: n.pos.x, y: n.pos.y, fx: n.pos.x, fy: n.pos.y, k, fk: k, at: d.dur && !instant ? 0 : Infinity, playing: !!d.dur && !instant && !this.reduced, rate: 1, end: d.dur ?? 0, playSeq: n.play?.seq ?? 0, shown: [], view: {}, settled: false };
         this.actors.set(n.id, a); changed.push(n.id);
       } else if (a.key !== key) {
         const d = this.board.drawing(n.id, Infinity, a.view); const was = a.shown.length ? a.shown : a.d.marks; 
-        a.from = new Map(was.filter(m => (m.o ?? 1) > 0.02).map(m => [m.k, m])); a.fromOut = typeOf(n.type)?.tween ? this.lastOut.get(n.id) : undefined; a.key = key; a.d = d; a.t0 = now; a.ms = instant || this.reduced ? 1 : 750; a.intro = false; a.settled = false; a.fx = a.x; a.fy = a.y; a.fk = a.k;
-        if (d.dur) { a.at = instant || this.reduced ? Infinity : 0; a.playing = !instant && !this.reduced; a.end = d.dur; a.rate = 1; } else { a.at = Infinity; a.playing = false; }
+        a.from = new Map(was.filter(m => (m.o ?? 1) > 0.02).map(m => [m.k, m])); const ty = typeOf(n.type), before = this.lastOut.get(n.id), from = d.dur && before && ty?.resume ? ty.resume(before, this.board.evaluate(n.id)?.out) ?? 0 : 0; a.fromOut = ty?.tween ? before : undefined; a.key = key; a.d = d; a.t0 = now; a.ms = instant || this.reduced ? 1 : 750; a.intro = false; a.settled = false; a.fx = a.x; a.fy = a.y; a.fk = a.k;
+        if (d.dur) { kept = from > 0; a.at = instant || this.reduced ? Infinity : Math.min(a.at, from); a.playing = !instant && !this.reduced; a.end = d.dur; a.rate = 1; } else { a.at = Infinity; a.playing = false; }
         changed.push(n.id);
       }
-      if (typeOf(n.type)?.tween) this.lastOut.set(n.id, this.board.evaluate(n.id)?.out);
+      if (typeOf(n.type)?.tween || typeOf(n.type)?.resume) this.lastOut.set(n.id, this.board.evaluate(n.id)?.out);
       const cur = this.at(a, now); if (Math.abs(n.pos.x - a.x) + Math.abs(n.pos.y - a.y) > 0.01 || k !== a.k) { a.fx = cur.x; a.fy = cur.y; a.fk = cur.k; a.x = n.pos.x; a.y = n.pos.y; a.k = k; a.t0 = instant ? 0 : now; if (a.settled) { a.from = new Map(a.d.marks.map(m => [m.k, m])); a.ms = instant || this.held === n.id ? 1 : 600; a.settled = false; } }
-      if (n.play && n.play.seq !== a.playSeq) { a.playSeq = n.play.seq; if (a.d.dur) { a.at = n.play.from; a.end = n.play.to ?? a.d.dur; a.rate = n.play.rate; a.playing = !instant; } }
+      if (n.play && n.play.seq !== a.playSeq) { a.playSeq = n.play.seq; if (a.d.dur) { if (!(kept && !n.play.from)) a.at = n.play.from; a.end = n.play.to ?? a.d.dur; a.rate = n.play.rate; a.playing = !instant; } }
     }
-    for (const a of this.actors.values()) if (!live.has(a.id) && !a.gone) { a.gone = true; a.from = new Map((a.shown.length ? a.shown : a.d.marks).map(m => [m.k, m])); a.d = { ...a.d, marks: [], dur: undefined }; a.playing = false; a.t0 = now; a.ms = instant ? 1 : 380; a.settled = false; }
+    for (const a of this.actors.values()) if (!live.has(a.id) && !a.gone) { a.gone = true; a.was = { d: a.d, playing: a.playing }; a.from = new Map((a.shown.length ? a.shown : a.d.marks).map(m => [m.k, m])); a.d = { ...a.d, marks: [], dur: undefined }; a.playing = false; a.t0 = now; a.ms = instant ? 1 : 380; a.settled = false; }
     this.dirty = true; if (!instant && e && this.auto) this.direct(e, changed);
   }
   private lastOut = new Map<Id, any>(); held?: Id;
@@ -128,7 +129,7 @@ export class Stage {
     if (this.ink.length) { set(0, 0); c.lineCap = c.lineJoin = 'round'; for (const l of this.ink) { c.strokeStyle = (pal as any)[l.c] ?? pal.yellow; c.lineWidth = 3; c.beginPath(); for (let i = 0; i < l.p.length; i += 2) i ? c.lineTo(l.p[i], l.p[i + 1]) : c.moveTo(l.p[i], l.p[i + 1]); c.stroke(); } }
   }
   private chrome(c: CanvasRenderingContext2D, n: Node, a: Actor, p: { x: number; y: number; k: number }, set: (x: number, y: number, k?: number) => void, pal: Record<string, string>, now: number) {
-    const s = this.cam.s; set(p.x, p.y, p.k); const u = 1 / (s * p.k); const ring = (h: { part?: string; color?: string }, id?: Id) => { const key = id ? (h.part ? `${id}.${h.part}` : id) : h.part; let r: number[]; if (!key) r = [0, 0, a.d.w, a.d.h]; else { const q = a.d.parts?.[key]; const ms = a.d.marks.filter(m => m.part === key || (id && !h.part && m.part?.startsWith(id + '.'))); if (ms.length) r = bounds(ms.map(m => ({ ...m, lod: undefined, clip: undefined }) as Mark)); else if (q) r = [q.x - q.r, q.y - q.r, q.x + q.r, q.y + q.r]; else return; } c.strokeStyle = pal[h.color ?? 'yellow'] ?? pal.yellow; c.lineWidth = Math.max(2.6, 2.6 * u); const pad = 7 + 2 * Math.sin(now / 400) * 0; c.globalAlpha = 0.95; c.beginPath(); c.roundRect(r[0] - pad, r[1] - pad, r[2] - r[0] + 2 * pad, r[3] - r[1] + 2 * pad, Math.min(14, (r[3] - r[1]) / 2 + pad)); c.stroke(); c.globalAlpha = 0.1; c.fillStyle = pal[h.color ?? 'yellow'] ?? pal.yellow; c.fill(); c.globalAlpha = 1; };
+    const s = this.cam.s; set(p.x, p.y, p.k); const u = 1 / (s * p.k); const ring = (h: { part?: string; color?: string }, id?: Id) => { const key = id ? (h.part ? `${id}.${h.part}` : id) : h.part; let r: number[]; if (!key) r = [0, 0, a.d.w, a.d.h]; else { const q = a.d.parts?.[key]; const ms = a.d.marks.filter(m => m.part === key || (id && !h.part && m.part?.startsWith(id + '.'))); if (ms.length) { r = bounds(ms.map(m => ({ ...m, lod: undefined, clip: undefined }) as Mark)); const q = ms.find(m => m.clip)?.clip; if (q) r = [Math.max(r[0], q[0]), Math.max(r[1], q[1]), Math.min(r[2], q[0] + q[2]), Math.min(r[3], q[1] + q[3])]; if (r[2] <= r[0] || r[3] <= r[1]) return; } else if (q) r = [q.x - q.r, q.y - q.r, q.x + q.r, q.y + q.r]; else return; } c.strokeStyle = pal[h.color ?? 'yellow'] ?? pal.yellow; c.lineWidth = Math.max(2.6, 2.6 * u); const pad = 7 + 2 * Math.sin(now / 400) * 0; c.globalAlpha = 0.95; c.beginPath(); c.roundRect(r[0] - pad, r[1] - pad, r[2] - r[0] + 2 * pad, r[3] - r[1] + 2 * pad, Math.min(14, (r[3] - r[1]) / 2 + pad)); c.stroke(); c.globalAlpha = 0.1; c.fillStyle = pal[h.color ?? 'yellow'] ?? pal.yellow; c.fill(); c.globalAlpha = 1; };
     for (const h of n.hl ?? []) ring(h); for (const k of this.board.childrenOf(n.id)) for (const h of k.hl ?? []) ring(h, k.id);
     if (this.selected === n.id) { c.strokeStyle = pal.blue; c.lineWidth = 1.4 * u; c.globalAlpha = 0.8; c.beginPath(); c.roundRect(-4, -4, a.d.w / (n.collapsed ? 0.4 : 1) + 8, a.d.h / (n.collapsed ? 0.4 : 1) + 8, 10); c.stroke(); c.globalAlpha = 1; }
     if (n.pinned) { set(p.x + a.d.w - 10, p.y + 10); c.fillStyle = pal.yellow; c.beginPath(); c.arc(0, 0, 4 / s, 0, 6.3); c.fill(); }

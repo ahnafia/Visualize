@@ -1,7 +1,7 @@
 /** What happens around the edges: interruptions, stale and malformed results, corrections, silence, outages. */
-import { reconcile } from '../src/server/reconcile.ts';
+import { reconcile, vote } from '../src/server/reconcile.ts';
 import { describe, expect, it } from 'vitest';
-import { Board } from '../src/core/index.ts';
+import { Board, typeOf } from '../src/core/index.ts';
 import { Conductor, type Event } from '../src/lang/conductor.ts';
 import { Lines } from '../src/lang/planner.ts';
 import { lecture, scripted } from './lecture.ts';
@@ -48,3 +48,28 @@ it('does not take the word "and" for the AND dataset', () => { const L = lecture
 it('restores a last word that one recogniser dropped, and nothing else', () => {
   expect(reconcile('Consider the vector 3', 'Consider the vector three two')).toBe('Consider the vector 3 2'); expect(reconcile('The determinant is', 'The determinant is three')).toBe('The determinant is 3'); expect(reconcile('Replace it with sigmoid', 'Replace it with sick moid')).toBe('Replace it with sigmoid'); expect(reconcile('', 'zoom out')).toBe('zoom out'); expect(reconcile('Two planets orbit a star', 'Two planets orbit')).toBe('Two planets orbit a star');
 });
+describe('drawing while the sentence is still being spoken', () => {
+  const board = (L: ReturnType<typeof lecture>) => L.b.nodes().map(n => [n.type, n.props]);
+  it('draws from the beginning of a sentence, revises it, and ends exactly where the whole sentence would', () => {
+    const L = lecture(); L.c.partial('Plot x squared', true); expect(L.b.nodes().find(n => n.type === 'plot')!.props.expr).toBe('x^2'); L.c.partial('Plot x squared plus three', true); expect(L.b.nodes().filter(n => n.type === 'plot').map(n => n.props.expr)).toEqual(['x^2 + 3']); L.say('Plot x squared plus three x');
+    expect(board(L)).toEqual(board(lecture('Plot x squared plus three x'))); L.b.undo(); expect(L.b.nodes()).toHaveLength(0);
+  });
+  it('leaves earlier work alone when a draft is revised', () => { const L = lecture('Show a neural network with layers 2, 3, 1'); L.c.partial('Set the learning rate to', true); L.c.partial('Set the learning rate to 5', true); L.c.partial('Set the learning rate to 0.5', true); L.say('Set the learning rate to 0.5'); expect(L.b.node('net')!.props.learning_rate).toBe(0.5); expect(L.b.node('net')!.props.layers).toEqual([2, 3, 1]); });
+  it('never shows an answer before the question is finished', () => { const L = lecture('Show a neural network with layers 2, 3, 1'); const r = L.b.rev; L.c.partial('If we replace the activation with sigmoid', true); L.c.partial('What do you think will happen if we replace the activation with sigmoid', true); expect(L.b.rev).toBe(r); });
+  it('raises no doubt about half a number, and does the whole one', () => { const L = lecture('Take the matrix 2, 1, 0, 1'); L.c.partial('The determinant is 1', true); expect(L.events.some(e => e.t === 'notice' && /Check/.test(e.text))).toBe(false); });
+  it('takes a draft back when the speaker does', () => { const L = lecture(); L.c.partial('Plot x squared', true); L.say('Plot x squared, scratch that'); expect(L.b.nodes()).toHaveLength(0); });
+  it('keeps a change made by hand while a sentence was being spoken', () => { const L = lecture('Plot x squared'); L.c.partial('Add the vector 3, 2', true); const v = L.b.nodes().find(n => n.type === 'vector')!; L.b.transact([{ op: 'update', id: v.id, props: { v: [1, 1] } }], { by: 'instructor' }); L.say('Add the vector 3, 2'); expect(L.b.node(v.id)!.props.v).toEqual([1, 1]); expect(L.b.nodes().filter(n => n.type === 'vector')).toHaveLength(1); });
+  it('asks the planner at the first short pause and uses that answer once the words are confirmed', async () => {
+    const m = scripted(() => ['{"op":"create","id":"t","type":"text","props":{"text":"hello"}}\n']); const b = new Board(); const c = new Conductor(b, { model: m, predict: false }); c.partial('The zeitgeist shaped everything they wrote', true); await new Promise(r => setTimeout(r, 5)); expect(b.nodes()).toHaveLength(0); c.say('The zeitgeist shaped everything they wrote.'); while (c.busy) await new Promise(r => setTimeout(r, 2)); expect(b.node('t')).toBeTruthy(); expect(m.prompts).toHaveLength(1); expect(c.stats.earlyUsed).toBe(1);
+    c.partial('The baroque answered the reformation', true); c.say('The baroque answered the reformation with splendour'); while (c.busy) await new Promise(r => setTimeout(r, 2)); expect(m.prompts).toHaveLength(3); expect(m.prompts[2]).toContain('splendour');
+  });
+});
+it('joins what the recognisers split differently', () => { expect(reconcile("Consider a tree with 831016 and 14", 'Consider a tree with eight, three, ten one six, and fourteen')).toBe('Consider a tree with 8, 3, 10, 1, 6 and 14'); expect(reconcile('It began in 1914', 'It began in nineteen fourteen')).toBe('It began in 1914'); expect(vote(['Move it to', 'Move it to two', 'Move it to two.'])).toBe('Move it to two'); });
+it('reads numbers against what was last being adjusted', () => {
+  const L = lecture('Plot x squared from minus 3 to 3', 'Draw the tangent line at x equals 1', 'Move it to 2'); expect(L.b.nodes().find(n => n.type === 'tangent')!.props.x).toBe(2); expect(L.b.node('axes')!.props.x).toEqual([-3, 3]);
+  const P = lecture('Show a pendulum 2 meters long', 'Make it 4 meters'); expect(P.b.node('pendulum')!.props.params.L).toBe(4); const D = lecture('Show a normal distribution with mean 100 and standard deviation 15', 'Make the standard deviation 10', 'Shade above one thirty'); expect(D.b.node('normal')!.props).toMatchObject({ sd: 10, shade: [130, 'inf'] });
+});
+it('puts a sentence together that a long pause split', () => { const L = lecture('Show a pendulum 2 meters long', 'Make it', '4 meters'); expect(L.b.node('pendulum')!.props.params.L).toBe(4); expect(L.c.transcript).toHaveLength(3); });
+it('drops an early planner request when the finished sentence needs no planner', async () => { let aborted = false; const model = { name: 'slow', stream: (r: any) => new Promise<any>((_, no) => r.signal.addEventListener('abort', () => { aborted = true; no(new Error('aborted')); })) }; const b = new Board(); const c = new Conductor(b, { model, predict: false }); c.partial('The zeitgeist shaped everything they wrote', true); expect(c.stats.early).toBe(1); c.say('Plot x squared'); await wait(5); expect(aborted).toBe(true); expect(b.nodes().some(n => n.type === 'plot')).toBe(true); });
+it('goes on from the new step when keys are added to a tree', () => { const L = lecture('Consider a binary search tree with 8, 3, 10'); const id = L.b.nodes()[0].id, a = L.b.evaluate(id)!.out; L.say('Insert 7'); const r = typeOf('search_tree')!.resume!; expect(r(a, L.b.evaluate(id)!.out)).toBeCloseTo(1.8); expect(r({ K: [1, 2] }, { K: [5] })).toBe(0); });
+it('hears "in set seven" as insert', () => { const L = lecture('Consider a binary search tree with 8, 3, 10', 'In set seven'); expect(L.b.nodes()[0].props.insert).toEqual([8, 3, 10, 7]); });

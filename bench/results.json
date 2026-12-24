@@ -104,19 +104,19 @@
  },
  "speech, end to end": {
   "firstPartialMs": {
-   "p50": 1091,
-   "p95": 1154,
-   "p99": 1154,
-   "max": 1154,
+   "p50": 774,
+   "p95": 805,
+   "p99": 805,
+   "max": 805,
    "n": 9,
    "target": 250,
    "met": false
   },
   "boardAfterSpeechMs": {
-   "p50": 886,
-   "p95": 942,
-   "p99": 942,
-   "max": 942,
+   "p50": 304,
+   "p95": 1116,
+   "p99": 1116,
+   "max": 1116,
    "n": 9
   },
   "wordErrorRate": 0.026,
@@ -126,9 +126,9 @@
     "want": "Take the integral from zero to infinity of e to the negative x squared dx.",
     "heard": "Take the integral from 0 to infinity of e to the negative x squared dx",
     "wer": 0,
-    "firstPartial": 1154,
-    "finalAfterSpeech": 904,
-    "boardAfterSpeech": 904,
+    "firstPartial": 802,
+    "finalAfterSpeech": 887,
+    "boardAfterSpeech": 177,
     "types": [
      "equation"
     ]
@@ -138,9 +138,9 @@
     "want": "Apply the matrix with rows two one and zero one.",
     "heard": "Apply the matrix with rows 2 1 and 0 1",
     "wer": 0,
-    "firstPartial": 1072,
-    "finalAfterSpeech": 814,
-    "boardAfterSpeech": 813,
+    "firstPartial": 755,
+    "finalAfterSpeech": 875,
+    "boardAfterSpeech": 333,
     "types": [
      "matrix",
      "axes",
@@ -153,9 +153,9 @@
     "want": "Imagine a process with a 64 byte virtual address space and 16 byte pages.",
     "heard": "Imagine a process with a 64-byte virtual address space and 16-byte pages",
     "wer": 0,
-    "firstPartial": 1091,
-    "finalAfterSpeech": 886,
-    "boardAfterSpeech": 886,
+    "firstPartial": 774,
+    "finalAfterSpeech": 884,
+    "boardAfterSpeech": 264,
     "types": [
      "paging"
     ]
@@ -165,9 +165,9 @@
     "want": "What happens if we replace ReLU with sigmoid?",
     "heard": "What happens if we replace RiLU with sigmoid",
     "wer": 0,
-    "firstPartial": 1060,
-    "finalAfterSpeech": 728,
-    "boardAfterSpeech": 728,
+    "firstPartial": 747,
+    "finalAfterSpeech": 958,
+    "boardAfterSpeech": 244,
     "types": [
      "neural_network"
     ]
@@ -177,9 +177,9 @@
     "want": "Map virtual page zero to frame four, page one to frame seven, and page two to frame one.",
     "heard": "map virtual page 0 to frame 4 page 1 to frame 7 and page 2 to frame 1",
     "wer": 0,
-    "firstPartial": 1104,
-    "finalAfterSpeech": 942,
-    "boardAfterSpeech": 942,
+    "firstPartial": 805,
+    "finalAfterSpeech": 1116,
+    "boardAfterSpeech": 1116,
     "types": [
      "paging"
     ]
@@ -189,9 +189,9 @@
     "want": "Draw a two dimensional coordinate system. Add the vector three comma two.",
     "heard": "draw a two-dimensional coordinate system add the vector 3 comma 2",
     "wer": 0.083,
-    "firstPartial": 1116,
-    "finalAfterSpeech": 920,
-    "boardAfterSpeech": 920,
+    "firstPartial": 800,
+    "finalAfterSpeech": 1023,
+    "boardAfterSpeech": 317,
     "types": [
      "axes",
      "vector"
@@ -202,9 +202,9 @@
     "want": "We have five servers using Raft. Server A is the leader.",
     "heard": "We have five servers using Raft. Server is the leader",
     "wer": 0.091,
-    "firstPartial": 1080,
-    "finalAfterSpeech": 741,
-    "boardAfterSpeech": 741,
+    "firstPartial": 763,
+    "finalAfterSpeech": 865,
+    "boardAfterSpeech": 864,
     "types": [
      "raft"
     ]
@@ -214,9 +214,9 @@
     "want": "Apply the matrix with rows two one and zero one.",
     "heard": "Apply the matrix with rows 2 1 and 0 1",
     "wer": 0,
-    "firstPartial": 1068,
-    "finalAfterSpeech": 800,
-    "boardAfterSpeech": 800,
+    "firstPartial": 758,
+    "finalAfterSpeech": 844,
+    "boardAfterSpeech": 304,
     "types": [
      "matrix",
      "axes",
@@ -227,11 +227,11 @@
    {
     "key": "map_noisy",
     "want": "Map virtual page zero to frame four, page one to frame seven, and page two to frame one.",
-    "heard": "Map Virtual page zero to frame for page one to frame seven, and page two to frame one",
+    "heard": "Map Virtual page zero to frame for page one to frame seven and page two to frame one",
     "wer": 0.056,
-    "firstPartial": 1104,
-    "finalAfterSpeech": 895,
-    "boardAfterSpeech": 894,
+    "firstPartial": 788,
+    "finalAfterSpeech": 1083,
+    "boardAfterSpeech": 284,
     "types": [
      "paging"
     ]

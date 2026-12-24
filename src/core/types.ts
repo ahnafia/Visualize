@@ -22,6 +22,7 @@ export interface TypeDef {
   drawOn?(c: Kid & { frame: Frame; get: DrawCtx['get'] }): Mark[];
   /** seconds of playable time when drawn inside another object */ durOn?(out: any): number;
   /** `out` is a set of plain numbers that can be interpolated: in-between frames are drawn exactly, not morphed */ tween?: boolean;
+  /** For drawings that play out step by step: the time from which `after` differs from `before`. Playback goes on from there instead of starting over. */ resume?(before: any, after: any): number | undefined;
   /** true if the drawing shows earlier versions itself */ overlay?: boolean;
   /** Runs before a patch is merged: lets a type accept shorthand such as {fail:"A"}. */ patch?(props: any, patch: any): any;
 }

@@ -4,7 +4,7 @@ A board that listens while you teach, and draws, computes and animates what you 
 
 You say "consider a neural network with three inputs, two hidden layers of five neurons, and one output", and it is there. "Feed it two, negative one, three", and the numbers run through it. "What if we used sigmoid?", and only the parts that change, change. Nothing on the board is a picture: every object is a live computation that can be opened, dragged, rewound or branched.
 
-[Watch it follow a spoken lecture](docs/media/demo.mp4) (80 seconds, one take, unedited: a synthetic voice played into the browser's microphone, real recognition, no planner. It mishears "gravity" once.)
+[Watch it follow a spoken lecture](docs/media/demo.mp4) (70 seconds, one take, unedited: a synthetic voice played into the browser's microphone, real recognition, no planner. The last sentence, about a Punnett square, is misheard and draws nothing: that subject is not built in.)
 
 ## Run it
 
@@ -26,6 +26,10 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 ```
 
 With a key: `cp .env.example .env`, put it after `ANTHROPIC_API_KEY=`, and restart. The panel's Share tab says whether the planner is on and what it has cost. The default planner model requires 30-day data retention; if your organisation has zero retention, set `CHALK_MODEL` to one that allows it.
+
+### Luminal instead of Claude
+
+Put `LUMINAL_API_KEY` in `.env`. Claude is used when both are configured, unless `CHALK_PROVIDER=luminal`. Set `LUMINAL_MODEL` to a fast model from your Luminal account; the default is the example name from their site and may be slow. This was tested against a local stand-in only, never with a real key.
 
 ## Using it
 
@@ -49,8 +53,8 @@ Built in: linear algebra, calculus and 3D surfaces, probability, neural networks
 | | Measured here, on 4 CPU cores |
 |---|---|
 | Sentence to board, built-in subjects | p50 0.6 ms, p95 5 ms |
-| Spoken sentence to board | 0.89 s after you stop speaking (median) |
-| First words on screen | **1.1 s; the 0.25 s goal is missed** |
+| Spoken sentence to board | 0.30 s after you stop speaking (median), 1.1 s at worst; long sentences start drawing while you speak |
+| First words on screen | **0.77 s; the 0.25 s goal is missed** |
 | Word error rate, nine synthetic clips | 2.6 % |
 | Rendering | 60 frames a second in headless Chromium |
 | Three hours, nothing erased, 371 objects | p99 66 ms per sentence at the end |

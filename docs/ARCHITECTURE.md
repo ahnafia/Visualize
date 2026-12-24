@@ -28,8 +28,9 @@ Four decisions carry the rest.
 
 ## One sentence, start to finish
 
-1. A small recogniser produces partial words. The interpreter reads each partial, and the result is kept, not shown.
-2. The phrase ends after 0.7 s of quiet (loudness first, the recogniser's own rule in noise). The large recogniser gives the final text.
+1. Four copies of a small recogniser, each a third of a second behind the last, produce partial words about three times a second. The interpreter reads each partial and draws what it is sure of. The next partial replaces that draft; questions and conditions are not drafted.
+   After 0.2 s of quiet the copies are fed silence so that they give up their last words, and they vote. If those words need the planner, its request starts here and is dropped if the final text differs.
+2. The phrase ends after 0.7 s of quiet (loudness first, the recogniser's own rule in noise). The large recogniser gives the final text, checked against the vote. The draft is kept if it matches and replaced if not; either way the sentence is one step to undo.
 3. The interpreter reads it against the current board. If it accounts for enough of the sentence (80 % with a planner to fall back on, 45 % without), its operations are applied at once.
 4. Otherwise, if a background guess matches, that is applied.
 5. Otherwise the planner gets a digest of the board, recent speech and the sentence. Each line it writes is applied when complete, so the first object appears while the rest is still being written. Rejected lines go back once with the reasons.
@@ -45,7 +46,7 @@ At most one plan runs at a time; sentences that arrive meanwhile are planned tog
 | `src/lang` | Text to operations: normalising, references, grammar, subjects, planner prompt and parser, Conductor. |
 | `src/render` | Canvas stage, camera, morphing, 3D, text and mathematics. |
 | `src/client` | Interface, sessions (server or in-browser), microphone, exports. |
-| `src/server` | Rooms, sockets, storage, speech worker, Claude. |
+| `src/server` | Rooms, sockets, storage, speech worker, Claude, Luminal. |
 | `evals`, `bench`, `tests` | See below. |
 
 Replaceable without touching the rest: the language model (`Model`, one method), speech (`Asr`), where the lecture lives (`Session`), subjects (`defineType`, `rule`).
