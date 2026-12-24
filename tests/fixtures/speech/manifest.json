@@ -1,0 +1,65 @@
+[
+ {
+  "key": "integral",
+  "voice": "lessac",
+  "snr": 0,
+  "text": "Take the integral from zero to infinity of e to the negative x squared dx.",
+  "speechMs": 4702
+ },
+ {
+  "key": "matrix",
+  "voice": "lessac",
+  "snr": 0,
+  "text": "Apply the matrix with rows two one and zero one.",
+  "speechMs": 2694
+ },
+ {
+  "key": "paging",
+  "voice": "lessac",
+  "snr": 0,
+  "text": "Imagine a process with a 64 byte virtual address space and 16 byte pages.",
+  "speechMs": 4831
+ },
+ {
+  "key": "relu",
+  "voice": "lessac",
+  "snr": 0,
+  "text": "What happens if we replace ReLU with sigmoid?",
+  "speechMs": 2868
+ },
+ {
+  "key": "map",
+  "voice": "alan",
+  "snr": 0,
+  "text": "Map virtual page zero to frame four, page one to frame seven, and page two to frame one.",
+  "speechMs": 6444
+ },
+ {
+  "key": "vector",
+  "voice": "alan",
+  "snr": 0,
+  "text": "Draw a two dimensional coordinate system. Add the vector three comma two.",
+  "speechMs": 4772
+ },
+ {
+  "key": "raft",
+  "voice": "alan",
+  "snr": 0,
+  "text": "We have five servers using Raft. Server A is the leader.",
+  "speechMs": 3936
+ },
+ {
+  "key": "matrix_noisy",
+  "voice": "lessac",
+  "snr": 15,
+  "text": "Apply the matrix with rows two one and zero one.",
+  "speechMs": 2752
+ },
+ {
+  "key": "map_noisy",
+  "voice": "alan",
+  "snr": 10,
+  "text": "Map virtual page zero to frame four, page one to frame seven, and page two to frame one.",
+  "speechMs": 6397
+ }
+]

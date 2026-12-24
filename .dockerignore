@@ -1,0 +1,8 @@
+node_modules
+dist
+data
+models
+.env
+.git
+evals/results
+bench/results.json

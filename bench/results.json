@@ -1,0 +1,310 @@
+{
+ "sentence to board, no model": {
+  "p50": 0.65,
+  "p95": 4.69,
+  "p99": 5.87,
+  "max": 6.26,
+  "n": 498,
+  "target": 100,
+  "met": true
+ },
+ "machine": {
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "cores": 4,
+  "node": "v22.24.0"
+ },
+ "drag a tangent: change, recompute, redraw": {
+  "p50": 0.26,
+  "p95": 0.94,
+  "p99": 1.46,
+  "max": 2.27,
+  "n": 400,
+  "target": 16,
+  "met": true
+ },
+ "new network inputs: change, recompute, redraw": {
+  "p50": 9.1,
+  "p95": 12.4,
+  "p99": 16.03,
+  "max": 22.89,
+  "n": 300,
+  "target": 16,
+  "met": true
+ },
+ "undo": {
+  "p50": 0.02,
+  "p95": 0.1,
+  "p99": 0.98,
+  "max": 1.56,
+  "n": 180,
+  "target": 50,
+  "met": true
+ },
+ "replay a board": {
+  "p50": 4.64,
+  "p95": 5.56,
+  "p99": 5.56,
+  "max": 5.56,
+  "n": 3
+ },
+ "three-hour lecture": {
+  "sentences": 2160,
+  "objects": 371,
+  "first200": {
+   "p50": 0.95,
+   "p95": 20.62,
+   "p99": 53.82,
+   "max": 55.83,
+   "n": 200,
+   "target": 100,
+   "met": true
+  },
+  "last200": {
+   "p50": 4.42,
+   "p95": 15.4,
+   "p99": 65.98,
+   "max": 66.23,
+   "n": 200,
+   "target": 100,
+   "met": true
+  },
+  "undoAtEnd": {
+   "p50": 0.3,
+   "p95": 0.96,
+   "p99": 51.82,
+   "max": 51.82,
+   "n": 50,
+   "target": 50,
+   "met": true
+  },
+  "replayMs": 614,
+  "replayIdentical": true,
+  "logMB": 2.58,
+  "heapGrowthMB": 63
+ },
+ "one change to 200 students (same machine, no network)": {
+  "instructor": {
+   "p50": 11.08,
+   "p95": 49.56,
+   "p99": 90.05,
+   "max": 90.05,
+   "n": 60
+  },
+  "students": {
+   "p50": 17.78,
+   "p95": 76.32,
+   "p99": 87.59,
+   "max": 90.07,
+   "n": 12000,
+   "target": 100,
+   "met": true
+  },
+  "delivered": 12060,
+  "expected": 12060
+ },
+ "speech, end to end": {
+  "firstPartialMs": {
+   "p50": 1091,
+   "p95": 1154,
+   "p99": 1154,
+   "max": 1154,
+   "n": 9,
+   "target": 250,
+   "met": false
+  },
+  "boardAfterSpeechMs": {
+   "p50": 886,
+   "p95": 942,
+   "p99": 942,
+   "max": 942,
+   "n": 9
+  },
+  "wordErrorRate": 0.026,
+  "clips": [
+   {
+    "key": "integral",
+    "want": "Take the integral from zero to infinity of e to the negative x squared dx.",
+    "heard": "Take the integral from 0 to infinity of e to the negative x squared dx",
+    "wer": 0,
+    "firstPartial": 1154,
+    "finalAfterSpeech": 904,
+    "boardAfterSpeech": 904,
+    "types": [
+     "equation"
+    ]
+   },
+   {
+    "key": "matrix",
+    "want": "Apply the matrix with rows two one and zero one.",
+    "heard": "Apply the matrix with rows 2 1 and 0 1",
+    "wer": 0,
+    "firstPartial": 1072,
+    "finalAfterSpeech": 814,
+    "boardAfterSpeech": 813,
+    "types": [
+     "matrix",
+     "axes",
+     "vector",
+     "vector"
+    ]
+   },
+   {
+    "key": "paging",
+    "want": "Imagine a process with a 64 byte virtual address space and 16 byte pages.",
+    "heard": "Imagine a process with a 64-byte virtual address space and 16-byte pages",
+    "wer": 0,
+    "firstPartial": 1091,
+    "finalAfterSpeech": 886,
+    "boardAfterSpeech": 886,
+    "types": [
+     "paging"
+    ]
+   },
+   {
+    "key": "relu",
+    "want": "What happens if we replace ReLU with sigmoid?",
+    "heard": "What happens if we replace RiLU with sigmoid",
+    "wer": 0,
+    "firstPartial": 1060,
+    "finalAfterSpeech": 728,
+    "boardAfterSpeech": 728,
+    "types": [
+     "neural_network"
+    ]
+   },
+   {
+    "key": "map",
+    "want": "Map virtual page zero to frame four, page one to frame seven, and page two to frame one.",
+    "heard": "map virtual page 0 to frame 4 page 1 to frame 7 and page 2 to frame 1",
+    "wer": 0,
+    "firstPartial": 1104,
+    "finalAfterSpeech": 942,
+    "boardAfterSpeech": 942,
+    "types": [
+     "paging"
+    ]
+   },
+   {
+    "key": "vector",
+    "want": "Draw a two dimensional coordinate system. Add the vector three comma two.",
+    "heard": "draw a two-dimensional coordinate system add the vector 3 comma 2",
+    "wer": 0.083,
+    "firstPartial": 1116,
+    "finalAfterSpeech": 920,
+    "boardAfterSpeech": 920,
+    "types": [
+     "axes",
+     "vector"
+    ]
+   },
+   {
+    "key": "raft",
+    "want": "We have five servers using Raft. Server A is the leader.",
+    "heard": "We have five servers using Raft. Server is the leader",
+    "wer": 0.091,
+    "firstPartial": 1080,
+    "finalAfterSpeech": 741,
+    "boardAfterSpeech": 741,
+    "types": [
+     "raft"
+    ]
+   },
+   {
+    "key": "matrix_noisy",
+    "want": "Apply the matrix with rows two one and zero one.",
+    "heard": "Apply the matrix with rows 2 1 and 0 1",
+    "wer": 0,
+    "firstPartial": 1068,
+    "finalAfterSpeech": 800,
+    "boardAfterSpeech": 800,
+    "types": [
+     "matrix",
+     "axes",
+     "vector",
+     "vector"
+    ]
+   },
+   {
+    "key": "map_noisy",
+    "want": "Map virtual page zero to frame four, page one to frame seven, and page two to frame one.",
+    "heard": "Map Virtual page zero to frame for page one to frame seven, and page two to frame one",
+    "wer": 0.056,
+    "firstPartial": 1104,
+    "finalAfterSpeech": 895,
+    "boardAfterSpeech": 894,
+    "types": [
+     "paging"
+    ]
+   }
+  ]
+ },
+ "browser": {
+  "frames": {
+   "orbits animating": {
+    "scriptMs": {
+     "p50": 0.5,
+     "p95": 0.7,
+     "p99": 0.8,
+     "n": 180
+    },
+    "betweenFramesMs": {
+     "p50": 16.7,
+     "p95": 16.8,
+     "p99": 16.8,
+     "n": 180
+    },
+    "fps": 60
+   },
+   "dense network, weights animating": {
+    "scriptMs": {
+     "p50": 0.7,
+     "p95": 0.9,
+     "p99": 1.1,
+     "n": 180
+    },
+    "betweenFramesMs": {
+     "p50": 16.7,
+     "p95": 16.8,
+     "p99": 16.8,
+     "n": 180
+    },
+    "fps": 60
+   },
+   "3D surface with a rolling ball": {
+    "scriptMs": {
+     "p50": 3.5,
+     "p95": 4.6,
+     "p99": 5.5,
+     "n": 180
+    },
+    "betweenFramesMs": {
+     "p50": 16.7,
+     "p95": 16.8,
+     "p99": 16.8,
+     "n": 180
+    },
+    "fps": 60
+   },
+   "zooming with the wheel": {
+    "scriptMs": {
+     "p50": 3.3,
+     "p95": 3.7,
+     "p99": 4.7,
+     "n": 126
+    },
+    "betweenFramesMs": {
+     "p50": 16.7,
+     "p95": 16.7,
+     "p99": 16.8,
+     "n": 126
+    },
+    "fps": 60
+   }
+  },
+  "pageErrors": [],
+  "microphone": {
+   "words": "Take the integral from 0 to infinity of e to the negative x squared dx",
+   "board": "Lecture board"
+  }
+ }
+}

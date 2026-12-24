@@ -1,0 +1,15 @@
+# HTTPS is required for microphones on any address other than localhost. Caddy gets the certificate by itself.
+services:
+  chalk:
+    build: .
+    env_file: .env
+    environment: { CHALK_CREATE_TOKEN: "${CHALK_CREATE_TOKEN:?set a code so that strangers cannot create lectures on your key}" }
+    volumes: ["lectures:/data", "./models:/models:ro"]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    command: caddy reverse-proxy --from ${CHALK_DOMAIN:?set your domain} --to chalk:4173
+    ports: ["80:80", "443:443"]
+    volumes: ["caddy:/data"]
+    restart: unless-stopped
+volumes: { lectures: {}, caddy: {} }

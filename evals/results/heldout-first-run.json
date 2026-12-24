@@ -1,0 +1,381 @@
+{
+ "at": "2026-12-24T06:28:18.765Z",
+ "planner": null,
+ "dev": {
+  "by": {
+   "responsiveness": [
+    2,
+    2
+   ]
+  },
+  "score": 100
+ },
+ "heldout": {
+  "by": {
+   "reliability": [
+    38,
+    38
+   ],
+   "semantic": [
+    7,
+    11
+   ],
+   "correctness": [
+    7,
+    7
+   ],
+   "multiturn": [
+    3,
+    6
+   ],
+   "generalization": [
+    0,
+    14
+   ]
+  },
+  "score": 68.2
+ },
+ "cases": [
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "network, loosely",
+   "pass": true,
+   "needsModel": false,
+   "ms": 23.061560999999983
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "vector, chatty",
+   "pass": false,
+   "needsModel": false,
+   "why": "nothing drawn",
+   "ms": 12.480996000000005
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "plot, terse",
+   "pass": true,
+   "needsModel": false,
+   "ms": 48.15523499999995
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "cluster",
+   "pass": true,
+   "needsModel": false,
+   "ms": 3.827099999999973
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "ammonia",
+   "pass": true,
+   "needsModel": false,
+   "ms": 5.119406000000026
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "spring",
+   "pass": true,
+   "needsModel": false,
+   "ms": 41.616056999999955
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "gaussian",
+   "pass": true,
+   "needsModel": false,
+   "ms": 2.383837999999969
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "three stages",
+   "pass": false,
+   "needsModel": false,
+   "why": "nothing drawn",
+   "ms": 0.4865300000001298
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "dates",
+   "pass": false,
+   "needsModel": false,
+   "why": "timeline",
+   "ms": 1.1151380000001154
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "cause",
+   "pass": false,
+   "needsModel": false,
+   "why": "nothing drawn",
+   "ms": 0.32529999999997017
+  },
+  {
+   "set": "heldout",
+   "dim": "semantic",
+   "name": "chitchat",
+   "pass": true,
+   "needsModel": false,
+   "ms": 0.4214119999999184
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "integral two",
+   "pass": true,
+   "needsModel": false,
+   "ms": 5.377349000000095
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "geometric",
+   "pass": true,
+   "needsModel": false,
+   "ms": 33.305241000000024
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "quadratic roots",
+   "pass": true,
+   "needsModel": false,
+   "ms": 6.898018999999977
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "bad arithmetic",
+   "pass": true,
+   "needsModel": false,
+   "ms": 1.0661059999999907
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "bad derivative",
+   "pass": true,
+   "needsModel": false,
+   "ms": 14.634780999999975
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "methane",
+   "pass": true,
+   "needsModel": false,
+   "ms": 2.4327189999999064
+  },
+  {
+   "set": "heldout",
+   "dim": "correctness",
+   "name": "paging, larger",
+   "pass": true,
+   "needsModel": false,
+   "ms": 1.4847929999998541
+  },
+  {
+   "set": "heldout",
+   "dim": "multiturn",
+   "name": "activation tour",
+   "pass": true,
+   "needsModel": false,
+   "ms": 2.286645000000135
+  },
+  {
+   "set": "heldout",
+   "dim": "multiturn",
+   "name": "curve edits",
+   "pass": false,
+   "needsModel": false,
+   "why": "axes,plot,area",
+   "ms": 4.264838000000054
+  },
+  {
+   "set": "heldout",
+   "dim": "multiturn",
+   "name": "damped",
+   "pass": false,
+   "needsModel": false,
+   "why": "system",
+   "ms": 33.155813999999964
+  },
+  {
+   "set": "heldout",
+   "dim": "multiturn",
+   "name": "scheduler switch",
+   "pass": true,
+   "needsModel": false,
+   "ms": 1.4910500000000866
+  },
+  {
+   "set": "heldout",
+   "dim": "multiturn",
+   "name": "hide and show",
+   "pass": false,
+   "needsModel": false,
+   "why": "nothing drawn",
+   "ms": 16.065312000000176
+  },
+  {
+   "set": "heldout",
+   "dim": "multiturn",
+   "name": "crash",
+   "pass": true,
+   "needsModel": false,
+   "ms": 1.4297229999999672
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "enzyme inhibition",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.321570999999949
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "predator and prey",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 2.9039339999999356
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "plate tectonics",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.251261999999997
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "trolley problem",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.2770090000001346
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "sonnet",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.2431930000000193
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "flying buttress",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.21718600000008337
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "dining philosophers",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.21301999999991494
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "epidemic",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.3174860000001445
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "sonata form",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.34935399999994843
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "lens",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.19372999999995955
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "two-phase commit",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.2252209999999195
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "social contract",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.3352230000000418
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "compound interest",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.4970400000001973
+  },
+  {
+   "set": "heldout",
+   "dim": "generalization",
+   "name": "red-black",
+   "pass": false,
+   "needsModel": true,
+   "why": "nothing drawn",
+   "ms": 0.33620399999995243
+  },
+  {
+   "set": "dev",
+   "dim": "responsiveness",
+   "name": "interpreter p50 under 16 ms (1)",
+   "pass": true,
+   "needsModel": false,
+   "ms": 1.1151380000001154
+  },
+  {
+   "set": "dev",
+   "dim": "responsiveness",
+   "name": "interpreter p95 under 100 ms (33)",
+   "pass": true,
+   "needsModel": false,
+   "ms": 33.305241000000024
+  }
+ ]
+}

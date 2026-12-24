@@ -1,0 +1,8 @@
+node_modules
+dist
+models/*
+!models/README.md
+data
+.env
+evals/out
+bench/out

@@ -1,0 +1,55 @@
+/** TeX to positioned glyph outlines, so equations are ordinary geometry: crisp at any zoom, colourable, and morphable symbol by symbol. */
+import { mathjax } from 'mathjax-full/js/mathjax.js';
+import { TeX } from 'mathjax-full/js/input/tex.js';
+import { SVG } from 'mathjax-full/js/output/svg.js';
+import { liteAdaptor } from 'mathjax-full/js/adaptors/liteAdaptor.js';
+import { RegisterHTMLHandler } from 'mathjax-full/js/handlers/html.js';
+import 'mathjax-full/js/input/tex/base/BaseConfiguration.js';
+import 'mathjax-full/js/input/tex/ams/AmsConfiguration.js';
+import 'mathjax-full/js/input/tex/html/HtmlConfiguration.js';
+import 'mathjax-full/js/input/tex/color/ColorConfiguration.js';
+
+export interface Glyph { id: string; d?: string; rect?: [number, number]; x: number; y: number; sx: number; sy: number; part?: string; color?: string }
+export interface TexBox { w: number; up: number; down: number; glyphs: Glyph[]; error?: string }
+
+const adaptor = liteAdaptor(); RegisterHTMLHandler(adaptor);
+const doc = mathjax.document('', {
+  InputJax: new TeX({ packages: ['base', 'ams', 'html', 'color'], formatError: (_: any, e: Error) => { throw e; } }),
+  OutputJax: new SVG({ fontCache: 'none' }),
+});
+const cache = new Map<string, TexBox>();
+
+/** All units are em. y grows downward and the baseline is 0. Never throws: bad TeX comes back with `error` set. */
+export function typeset(src: string): TexBox {
+  const hit = cache.get(src); if (hit) return hit;
+  let r: TexBox;
+  try {
+    const svg = adaptor.firstChild(doc.convert(src, { display: true, em: 16, ex: 8, containerWidth: 1e6 }) as any) as any;
+    const vb = String(adaptor.getAttribute(svg, 'viewBox')).split(/\s+/).map(Number);
+    const glyphs: Glyph[] = []; const seen: Record<string, number> = {};
+    const walk = (n: any, x: number, y: number, sx: number, sy: number, part?: string, color?: string) => {
+      if (!n || n.kind === '#text' || n.kind === '#comment') return;
+      const at = (k: string) => adaptor.getAttribute(n, k) as string | undefined;
+      for (const m of String(at('transform') ?? '').matchAll(/(translate|scale)\(([^)]*)\)/g)) {
+        const [a, b] = m[2].split(/[ ,]+/).map(Number);
+        if (m[1] === 'translate') { x += a * sx; y += (b || 0) * sy; } else { sx *= a; sy *= b ?? a; }
+      }
+      const cls = at('class'); if (cls) part = cls.trim();
+      const fill = at('fill'); if (fill && fill !== 'currentColor' && fill !== 'none') color = fill;
+      const push = (g: Partial<Glyph>, name: string) => { const i = (seen[name] = (seen[name] ?? 0) + 1); glyphs.push({ id: `${name}#${i}`, x: x / 1000, y: y / 1000, sx: sx / 1000, sy: sy / 1000, part, color, ...g } as Glyph); };
+      if (n.kind === 'path') { const d = at('d'); if (d) push({ d }, at('data-c') ?? 'p'); }
+      else if (n.kind === 'rect') { const [rx, ry, w, h] = ['x', 'y', 'width', 'height'].map(k => Number(at(k) ?? 0)); if (w && h && !at('data-hitbox')) { x += rx * sx; y += ry * sy; push({ rect: [w, h] }, 'bar'); } }
+      else if (n.kind === 'svg' && n !== svg) {
+        const v = String(at('viewBox') ?? '').split(/\s+/).map(Number), W = Number(at('width')), H = Number(at('height'));
+        x += Number(at('x') ?? 0) * sx; y += Number(at('y') ?? 0) * sy;
+        if (v.length === 4 && W && H) { const kx = W / v[2], ky = H / v[3]; x -= v[0] * kx * sx; y -= v[1] * ky * sy; sx *= kx; sy *= ky; }
+        for (const c of adaptor.childNodes(n)) walk(c, x, y, sx, sy, part, color);
+      } else for (const c of adaptor.childNodes(n)) walk(c, x, y, sx, sy, part, color);
+    };
+    for (const c of adaptor.childNodes(svg)) walk(c, 0, 0, 1, 1);
+    r = { w: vb[2] / 1000, up: -vb[1] / 1000, down: (vb[3] + vb[1]) / 1000, glyphs };
+  } catch (e: any) { r = { w: Math.max(1, src.length * 0.5), up: 0.7, down: 0.2, glyphs: [], error: String(e?.message ?? e) }; }
+  if (cache.size > 3000) cache.clear();
+  cache.set(src, r); return r;
+}
+export const texText = (t: string) => `\\text{${t.replace(/[\\{}$%#&_^~]/g, ' ')}}`;

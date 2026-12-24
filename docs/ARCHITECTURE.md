@@ -1,0 +1,63 @@
+# Architecture
+
+```
+microphone ─► server worker: two recognisers ─► partial / final text
+                                                    │
+                                              Conductor (src/lang)
+              immediate │ interpreter: grammar + references, ~1 ms
+              semantic  │ planner: Claude streams operations, one JSON per line
+              background│ guesses about the next sentence, tested on a private fork
+                                                    │ operations
+                                              Board (src/core)
+                          validate ► compute ► lay out ► one log entry
+                                                    │ entries
+                      log on disk ◄── Room (src/server) ──► instructor, projector, students
+                                                    │
+                                  Stage (src/render): marks ► canvas, 60 fps
+```
+
+Four decisions carry the rest.
+
+**1. The model never draws and never calculates.** It names objects and their properties in a small language ([IR.md](IR.md)). Chalk checks each line, computes the values itself, and draws. So a wrong answer from the model can choose the wrong picture, but cannot put a wrong determinant on the board, run code, or damage what is there.
+
+**2. The log is the lecture.** Every change is one entry with its before and after. Undo, rewind, crash recovery, late joiners, private copies, replay files and "bring back the sine" are all the same mechanism. Replaying a log gives the identical board, which the tests check.
+
+**3. Everything is a function of its properties.** `compute(properties, dependencies)` then `draw(result, time)`. Objects refer to each other by name, and formulas such as `=det(A.value)` are parsed into a graph, so changing a matrix updates what depends on it and nothing else. Results are cached by content, so a private copy or preview costs almost nothing.
+
+**4. Drawings are flat lists of named marks.** A line or label keeps its name between versions, so the renderer can move the old one into the new one. That is why replacing ReLU with sigmoid animates in place instead of redrawing the network, without any type knowing about animation.
+
+## One sentence, start to finish
+
+1. A small recogniser produces partial words. The interpreter reads each partial, and the result is kept, not shown.
+2. The phrase ends after 0.7 s of quiet (loudness first, the recogniser's own rule in noise). The large recogniser gives the final text.
+3. The interpreter reads it against the current board. If it accounts for enough of the sentence (80 % with a planner to fall back on, 45 % without), its operations are applied at once.
+4. Otherwise, if a background guess matches, that is applied.
+5. Otherwise the planner gets a digest of the board, recent speech and the sentence. Each line it writes is applied when complete, so the first object appears while the rest is still being written. Rejected lines go back once with the reasons.
+6. If the board changed meanwhile, each operation is compared with the revision the planner saw. Anything that would overwrite a newer change is dropped.
+
+At most one plan runs at a time; sentences that arrive meanwhile are planned together, and at most 12 wait. "Scratch that" aborts the request and removes what it had drawn.
+
+## Parts
+
+| Folder | |
+|---|---|
+| `src/core` | Board, schemas, expression parser, numerics, layout, all object types. No browser or network code. |
+| `src/lang` | Text to operations: normalising, references, grammar, subjects, planner prompt and parser, Conductor. |
+| `src/render` | Canvas stage, camera, morphing, 3D, text and mathematics. |
+| `src/client` | Interface, sessions (server or in-browser), microphone, exports. |
+| `src/server` | Rooms, sockets, storage, speech worker, Claude. |
+| `evals`, `bench`, `tests` | See below. |
+
+Replaceable without touching the rest: the language model (`Model`, one method), speech (`Asr`), where the lecture lives (`Session`), subjects (`defineType`, `rule`).
+
+## Safety
+
+- Model output is data. The expression language has its own parser with a fixed list of functions; there is no `eval`.
+- Instructor rights come from a random 192-bit key in the URL fragment. The server stores only its hash.
+- Students are sent a reduced form of each entry: no transcript, notices, sentence, or sign of what produced it.
+- Sockets check their origin, messages are rate-limited, and slow viewers are disconnected to reconnect rather than allowed to fill memory.
+- Audio is never stored. Transcripts are stored with the lecture and deleted with it.
+
+## How it is tested
+
+Tests assert on state and computed values (`pa === 118`, "no two leaders in one term"), never on a model's opinion. Drawing regressions compare the marks of all 36 types and ten lecture scripts as text. `evals/dev.ts` may be used for tuning; `evals/heldout.ts` may not, and a case that ever informs a change moves to `dev.ts`. Weights: correctness 25, semantics 20, drawing 15, responsiveness 15, several turns 10, generalisation 10, reliability 5.

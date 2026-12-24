@@ -1,0 +1,38 @@
+{
+  "name": "chalk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A board that listens, computes and draws while you teach.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/server/main.ts --dev",
+    "build": "vite build && node scripts/build-server.mjs",
+    "build:standalone": "vite build --config vite.standalone.config.ts",
+    "start": "node dist/server/main.mjs",
+    "models": "bash scripts/fetch-models.sh",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "eval": "tsx evals/run.ts",
+    "bench": "tsx bench/run.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "mathjax-full": "^3.2.1",
+    "mathjs": "^15.3.0",
+    "sherpa-onnx-node": "^2.0.4",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

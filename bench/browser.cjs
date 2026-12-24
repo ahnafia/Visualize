@@ -1,0 +1,23 @@
+/**
+ * The built app in Chromium: frame cost, input to change, and a real microphone path (a recorded clip played into Chromium's fake audio device).
+ * Needs Playwright (npm i -g playwright) and `npm run build`. Headless Chromium here paints in software, so frame rates are a floor, not a claim about a laptop GPU.
+ */
+const { spawn } = require('node:child_process'); const { mkdtempSync, rmSync } = require('node:fs'); const { join } = require('node:path'); const os = require('node:os'); const root = join(__dirname, '..'); const { chromium } = require('playwright');
+const q = a => { const s = [...a].sort((x, y) => x - y), f = p => +(s[Math.min(s.length - 1, Math.floor(s.length * p))] ?? NaN).toFixed(2); return { p50: f(0.5), p95: f(0.95), p99: f(0.99), n: s.length }; };
+(async () => {
+  const dir = mkdtempSync(join(os.tmpdir(), 'chalk-br-')), port = 4300 + Math.floor(Math.random() * 500); const srv = spawn(process.execPath, ['dist/server/main.mjs'], { cwd: root, env: { ...process.env, PORT: String(port), CHALK_DATA: dir, CHALK_MODEL: 'off' }, stdio: 'ignore' }); const U = `http://localhost:${port}/?new`;
+  for (let i = 0; i < 80; i++) { try { if ((await fetch(`http://localhost:${port}/healthz`)).ok) break; } catch {} await new Promise(r => setTimeout(r, 150)); }
+  const timing = () => { const F = (window.__f = []), G = (window.__g = []); let last = 0; const raf = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = f => raf(t => { const a = performance.now(); f(t); F.push(performance.now() - a); if (last && t > last) G.push(t - last); last = t; }); };
+  const res = { frames: {} }; let b;
+  try {
+    b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 760 } }); await p.addInitScript(timing); const errs = []; p.on('pageerror', e => errs.push(e.message)); await p.goto(U); await p.waitForSelector('.hello .big');
+    const say = async t => { const n = await p.evaluate(() => performance.now()); await p.fill('.field', t); await p.press('.field', 'Enter'); return n; };
+    const measure = async (name, ms) => { await p.evaluate(() => { __f.length = 0; __g.length = 0; }); await p.waitForTimeout(ms); const [f, g] = await p.evaluate(() => [[...__f], [...__g]]); res.frames[name] = { scriptMs: q(f), betweenFramesMs: q(g), fps: +(1000 / (g.reduce((x, y) => x + y, 0) / g.length)).toFixed(1) }; };
+    await say('Two planets orbit a star.'); await p.waitForTimeout(800); await measure('orbits animating', 3000); await say('New topic: networks'); await say('Show a network with layers 6, 12, 12, 4'); await say('Show the weights'); await p.waitForTimeout(400); await measure('dense network, weights animating', 3000); await say('New topic: surfaces'); for (const t of ['Consider a coordinate system in three dimensions', 'Plot x squared plus y squared', 'Drop a ball on it']) await say(t); await p.waitForTimeout(500); await measure('3D surface with a rolling ball', 3000);
+    const c = await p.locator('canvas').first().boundingBox(); await p.evaluate(() => { __f.length = 0; __g.length = 0; }); await p.mouse.move(c.x + 60, c.y + 60); for (let i = 0; i < 25; i++) { await p.mouse.wheel(0, i < 12 ? -120 : 120); await p.waitForTimeout(40); } { const [f, g] = await p.evaluate(() => [[...__f], [...__g]]); res.frames['zooming with the wheel'] = { scriptMs: q(f), betweenFramesMs: q(g), fps: +(1000 / (g.reduce((x, y) => x + y, 0) / g.length)).toFixed(1) }; } res.pageErrors = errs; await b.close();
+    b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(root, 'tests/fixtures/speech/integral.wav')}%noloop`] }); const x = await b.newContext({ viewport: { width: 1280, height: 760 }, permissions: ['microphone'] }); const m = await x.newPage(); await m.goto(U); await m.waitForSelector('.hello .big');
+    for (let i = 0; i < 60; i++) { if ((await (await fetch(`http://localhost:${port}/healthz`)).json()).speech !== false) break; await m.waitForTimeout(250); } await m.waitForTimeout(8000);
+    m.setDefaultTimeout(8000); await m.click('.dock button >> nth=0'); await m.waitForTimeout(9000); res.microphone = await m.evaluate(() => ({ words: document.querySelector('.words')?.textContent ?? '', board: document.querySelector('canvas')?.getAttribute('aria-label') ?? '' })); if (process.argv[2]) await m.screenshot({ path: process.argv[2] });
+  } finally { await b?.close(); srv.kill(); rmSync(dir, { recursive: true, force: true }); }
+  console.log(JSON.stringify(res));
+})().catch(e => { console.error(e.message); process.exit(1); });
