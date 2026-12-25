@@ -57,7 +57,7 @@ export function boot(root: HTMLElement, o: Boot) {
   // ---- small things
   function setPen(c?: string) { pen = c; bPen.classList.toggle('on', !!c); bPen.setAttribute('aria-pressed', String(!!c)); swatches.hidden = !c; for (const s of swatches.children) s.classList.toggle('on', s.classList.contains(c ?? '-')); cv.style.cursor = c ? 'crosshair' : 'grab'; }
   const first = () => (ses.role === 'instructor' ? 'Checks' : 'My notes');
-  function openTab(t: string) { tab = t; if (t === 'Checks') { unread = 0; } side.hidden = !t; margins(); root.classList.toggle('paneled', !!t); stage.reveal(); panel(); chrome(); }
+  function openTab(t: string) { tab = t; if (t === 'Checks') { unread = 0; } side.hidden = !t; margins(); root.classList.toggle('paneled', !!t); if (follow && lastCam && !past && ses.role === 'student') stage.follow(lastCam, 420); else stage.reveal(); panel(); chrome(); }
   function moved() { if (follow && !o.screen) { follow = false; stage.auto = true; chrome(); } place(); }
   function select(id?: string, hit?: Hit) { menuFor = id; values = false; stage.selected = id; stage.invalidate(); if (hit && Math.abs(hit.x) < 0) return; drawMenu(); }
   async function toggleMic() {

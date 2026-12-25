@@ -108,7 +108,7 @@ export class Stage {
   userCamera(c: Partial<Cam>) { this.only = undefined; this.touchedAt = performance.now(); this.camMs = 0; Object.assign(this.cam, c); this.goal = { ...this.cam }; this.dirty = true; }
   /** The part of the board on screen, and moving to a part someone else is looking at. */
   get region4(): [number, number, number, number] { const c = this.goal; return [c.x - this.w / 2 / c.s, c.y - this.h / 2 / c.s, c.x + this.w / 2 / c.s, c.y + this.h / 2 / c.s].map(v => +v.toFixed(1)) as any; }
-  look(r: [number, number, number, number], ms?: number) { const s = Math.min(this.w / Math.max(1, r[2] - r[0]), this.h / Math.max(1, r[3] - r[1])); this.fly({ s, x: (r[0] + r[2]) / 2, y: (r[1] + r[3]) / 2 }, ms); }
+  look(r: [number, number, number, number], ms?: number) { /* an open side panel covers part of the board */ const side = this.insets.right > 200 ? this.insets.right - 20 : 0; const s = Math.min((this.w - side) / Math.max(1, r[2] - r[0]), this.h / Math.max(1, r[3] - r[1])); this.fly({ s, x: (r[0] + r[2]) / 2 + side / 2 / s, y: (r[1] + r[3]) / 2 }, ms); }
   /** After the free area of the window has changed. */
   reveal() { const all = this.topicArea(); if (!all || !this.auto || this.visible(all, this.goal)) return; const c = this.frame(all); if (c.s >= 0.55) this.fly(c); }
   screenBox(id: Id) { const b = this.board.box(id); if (!b) return; const X = (v: number) => (v - this.cam.x) * this.cam.s + this.w / 2, Y = (v: number) => (v - this.cam.y) * this.cam.s + this.h / 2; return { x: X(b.x), y: Y(b.y), w: b.w * this.cam.s, h: b.h * this.cam.s }; }
