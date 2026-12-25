@@ -73,7 +73,7 @@ function tex(n: any, up = 0): string {
       const a = n.args;
       if (n.fn === 'unaryMinus') return wrap(`-${tex(a[0], 2.5)}`, 1);
       if (n.op === '^') return a[0].type === 'FunctionNode' && /^(sin|cos|tan|log)$/.test(a[0].fn.name) ? `\\${a[0].fn.name}^{${tex(a[1])}}\\left(${tex(a[0].args[0])}\\right)` : wrap(`${tex(a[0], 4.5)}^{${tex(a[1])}}`, 4);
-      if (n.op === '/') return `\\frac{${tex(a[0])}}{${tex(a[1])}}`;
+      if (n.op === '/' && a.every((x: any) => x.type === 'FunctionNode' && x.fn.name === 'log' && x.args.length === 1) && /^(?:10|2)$/.test(a[1].args[0].toString())) return `\\log_{${a[1].args[0]}}\\left(${tex(a[0].args[0])}\\right)`; if (n.op === '/') return `\\frac{${tex(a[0])}}{${tex(a[1])}}`;
       if (n.op === '*') { const l = tex(a[0], 2), r = tex(a[1], 2); return wrap(/[\d}]$/.test(l) && /^[\d-]/.test(r) || /^-/.test(r) ? `${l}\\cdot ${r}` : `${l}\\,${r}`.replace(/^(\d+(?:\.\d+)?)\\,/, '$1'), 2); }
       if (n.op === '+') { const r = tex(a[1], 1); return wrap(r.startsWith('-') ? `${tex(a[0], 1)}${r}` : `${tex(a[0], 1)}+${r}`, 1); }
       if (n.op === '-') return wrap(`${tex(a[0], 1)}-${tex(a[1], 1.5)}`, 1);
@@ -83,7 +83,7 @@ function tex(n: any, up = 0): string {
     case 'FunctionNode': {
       const f = n.fn.name, a = n.args.map((x: any) => tex(x));
       if (f === 'sqrt') return `\\sqrt{${a[0]}}`; if (f === 'abs') return `\\left|${a[0]}\\right|`;
-      if (f === 'exp') return `e^{${a[0]}}`; if (f === 'log') return `\\ln\\left(${a[0]}\\right)`;
+      if (f === 'exp') return `e^{${a[0]}}`; if (f === 'log10' || f === 'log2' || f === 'log' && a.length > 1) return `\\log_{${f === 'log' ? a[1] : f.slice(3)}}\\left(${a[0]}\\right)`; if (f === 'log') return `\\ln\\left(${a[0]}\\right)`;
       if (/^(sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|det|max|min)$/.test(f)) return n.args[0].type === 'SymbolNode' || n.args[0].type === 'ConstantNode' ? `\\${f} ${a.join(',')}` : `\\${f}\\left(${a.join(',')}\\right)`;
       return `\\operatorname{${f}}\\left(${a.join(',')}\\right)`;
     }

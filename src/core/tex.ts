@@ -21,12 +21,19 @@ const cache = new Map<string, TexBox>();
 
 /** Colour commands do not work inside \\text: close the text around them. */
 export const outOfText = (s: string): string => { let o = ''; for (let i = 0; ;) { const j = s.indexOf('\\text{', i); if (j < 0) return o + s.slice(i); let k = j + 5, d = 0; do { if (s[k] === '\\') k++; else if (s[k] === '{') d++; else if (s[k] === '}') d--; k++; } while (d && k < s.length); o += s.slice(i, j); const t = s.slice(j, k); o += t.includes('\\textcolor') ? t.replace(/\\textcolor\{([\w#]+)\}\{([^{}]*)\}/g, '}\\textcolor{$1}{\\text{$2}}\\text{').replace(/\\text\{\}/g, '') : t; i = k; } };
+const RAISED = '⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻', LOWERED = '₀₁₂₃₄₅₆₇₈₉₊₋', PLAIN = '0123456789+-'; const ACCENT: Record<string, string> = { '\u0300': 'grave', '\u0301': 'acute', '\u0302': 'hat', '\u0303': 'tilde', '\u0308': 'ddot', '\u030a': 'mathring', '\u030c': 'check', '\u0304': 'bar' };
+const GREEKS: Record<string, string> = { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'varepsilon', ζ: 'zeta', η: 'eta', θ: 'theta', κ: 'kappa', λ: 'lambda', μ: 'mu', ν: 'nu', ξ: 'xi', π: 'pi', ρ: 'rho', σ: 'sigma', τ: 'tau', φ: 'varphi', χ: 'chi', ψ: 'psi', ω: 'omega' };
+/** The formula font has no raised digits, Greek or accents of its own and would leave them out without a word: "0.1 s⁻¹" would read "0.1 s". Written in TeX, they show. */
+export const drawable = (s: string): string => {
+  const one = (t: string, text: boolean) => { const math = (m: string) => (text ? `}${m}\\text{` : m); return t.replace(/\u00b5/g, 'μ').replace(new RegExp(`[${RAISED}]+`, 'g'), m => math(`{}^{${[...m].map(c => PLAIN[RAISED.indexOf(c)]).join('')}}`)).replace(new RegExp(`[${LOWERED}]+`, 'g'), m => math(`{}_{${[...m].map(c => PLAIN[LOWERED.indexOf(c)]).join('')}}`)).replace(/½/g, () => math('\\tfrac{1}{2}')).replace(/[α-ω]/g, c => (text && GREEKS[c] ? math(`\\${GREEKS[c]}{}`) : c)).replace(/[\u00c0-\u017f]/g, c => { const [b, a] = [...c.normalize('NFD')]; return a ? (ACCENT[a] ? math(`\\${ACCENT[a]}{\\mathrm{${b}}}`) : b) : c; }); };
+  if (!/[^\x00-\x7f]/.test(s)) return s; let o = ''; for (let i = 0; ;) { const j = s.indexOf('\\text{', i); if (j < 0) return o + one(s.slice(i), false); let k = j + 5, d = 0; do { if (s[k] === '\\') k++; else if (s[k] === '{') d++; else if (s[k] === '}') d--; k++; } while (d && k < s.length); o += one(s.slice(i, j), false) + one(s.slice(j, k), true).replace(/\\text\{\}/g, ''); i = k; }
+};
 /** All units are em. y grows downward and the baseline is 0. Never throws: bad TeX comes back with `error` set. */
 export function typeset(src: string): TexBox {
   const hit = cache.get(src); if (hit) return hit;
   let r: TexBox;
   try {
-    const svg = adaptor.firstChild(doc.convert(outOfText(src), { display: true, em: 16, ex: 8, containerWidth: 1e6 }) as any) as any;
+    const svg = adaptor.firstChild(doc.convert(drawable(outOfText(src)), { display: true, em: 16, ex: 8, containerWidth: 1e6 }) as any) as any;
     const vb = String(adaptor.getAttribute(svg, 'viewBox')).split(/\s+/).map(Number);
     const glyphs: Glyph[] = []; const seen: Record<string, number> = {};
     const walk = (n: any, x: number, y: number, sx: number, sy: number, part?: string, color?: string) => {

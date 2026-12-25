@@ -607,7 +607,7 @@ exports[`each type > cache 1`] = `
 exports[`each type > chart 1`] = `
 [
   {
-    "alt": "Chart: L1 1, RAM 100",
+    "alt": "Chart: L1 1 ns, RAM 100 ns",
     "marks": {
       "rect": 2,
       "text": 4,
@@ -996,7 +996,7 @@ exports[`each type > neuron 1`] = `
     "type": "neural_network",
   },
   {
-    "alt": "Neuron: z = -∞, relu gives -∞",
+    "alt": "Neuron: a weighted sum of its 2 inputs plus a bias, passed through relu",
     "marks": {
       "glyph": 31,
       "path": 3,
@@ -1457,12 +1457,12 @@ exports[`each type > timeline 1`] = `
       116,
     ],
     "text": [
-      "1789 @44,25",
-      "Storming of the @44,43",
-      "Bastille @44,61",
       "1799 @604,25",
       "Napoleon takes @604,43",
       "power @604,61",
+      "1789 @44,25",
+      "Storming of the @44,43",
+      "Bastille @44,61",
     ],
     "type": "timeline",
   },

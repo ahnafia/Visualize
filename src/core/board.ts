@@ -185,7 +185,7 @@ export class Board {
         const n = this.need(op.id); const d = def(n.type); const raw = op.props ?? {}; const patch = props(n.type, d.patch ? d.patch(n.props, raw) : raw, true); this.fresh(n, Object.keys(patch), x.meta);
         const next = { ...n.props }; for (const [k, v] of Object.entries(patch)) v === null ? delete next[k] : (next[k] = v);
         const errs: string[] = []; checkProps(d.schema, next, '', errs, false); if (errs.length) throw new OpError(errs[0]);
-        put({ ...n, epistemic: n.epistemic === 'assumed' && x.meta.said && Object.keys(patch).some(k => /^(?:expr|rows|value|data|v|refs|params)$/.test(k)) ? 'stated' : n.epistemic, props: next, label: op.label ?? n.label, ghosts: op.compare ? [...(n.ghosts ?? []), { props: n.props, label: describePatch(n.props, patch) }].slice(-3) : n.ghosts }); verify(n.id); return;
+        put({ ...n, epistemic: n.epistemic === 'assumed' && x.meta.said && Object.keys(patch).some(k => /^(?:expr|rows|value|data|v|refs|params)$/.test(k)) ? 'stated' : n.epistemic, props: next, label: op.label ?? (n.label && Object.keys(patch).some(k => typeof n.props[k] === 'string' && n.props[k].length > 2 && n.props[k] !== next[k] && n.label!.toLowerCase().includes(n.props[k].toLowerCase().replace(/_/g, ' '))) ? undefined : n.label), ghosts: op.compare ? [...(n.ghosts ?? []), { props: n.props, label: describePatch(n.props, patch) }].slice(-3) : n.ghosts }); verify(n.id); return;
       }
       case 'transform': {
         const n = this.need(op.id); def(op.type); const { ghosts: _, near: __, ...keep } = n;
@@ -194,7 +194,7 @@ export class Board {
       case 'branch': {
         const n = this.need(op.from); if (this.node(op.id)) throw new OpError(`"${op.id}" already exists`); if (!ID.test(op.id)) throw new OpError(`"${op.id}" is not a valid id`);
         const patch = props(n.type, op.props, true); const next = clone(n.props); for (const [k, v] of Object.entries(patch)) v === null ? delete next[k] : (next[k] = v);
-        put({ id: op.id, type: n.type, props: next, label: op.label, topic: this.view.topic, near: { id: this.rootOf(n.id)!.id, side: 'right' }, variantOf: n.id, epistemic: 'derived', said: x.meta.said, born: x.now, rev: x.rev }); verify(op.id); x.fresh.push(op.id); return;
+        put({ id: op.id, type: n.type, props: next, label: op.label, topic: this.view.topic, near: { id: this.rootOf(n.id)!.id, side: 'right' }, variantOf: n.id, epistemic: 'derived', said: x.meta.said, born: x.now, rev: x.rev }); const both = typeOf(n.type)?.pair?.(n.props, next); if (both) { put({ ...this.need(n.id), props: { ...n.props, ...both } }); put({ ...this.need(op.id), props: { ...next, ...both } }); } verify(op.id); x.fresh.push(op.id); return;
       }
       case 'delete': { const n = this.need(op.id); for (const c of this.childrenOf(n.id)) put({ ...c, gone: true }); const dep = this.dependents(n.id); put({ ...n, gone: true, hl: undefined }); for (const d of dep) { const m = this.node(d); if (m && !this.evaluate(d)!.ok) put({ ...m, gone: true }); } return; }
       case 'restore': {

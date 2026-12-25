@@ -8,6 +8,7 @@ import { FONT, PALETTE, type Theme } from './theme.ts';
 
 interface Actor {
   id: Id; from: Map<string, Mark>; d: Drawing; key: string; t0: number; ms: number; intro: boolean; x: number; y: number; fx: number; fy: number; k: number; fk: number; gone?: boolean; type: string; /** what it was before it left, in case it comes straight back: a sentence revised while it is being spoken removes and redraws */ was?: { d: Drawing; playing: boolean };
+  /** parts that the last change touched */ news?: string[];
   /** play clock, in seconds of the object's own time */ at: number; playing: boolean; rate: number; end: number; playSeq: number; shown: Shown[]; view: { yaw?: number; pitch?: number }; fromOut?: any; settled: boolean;
 }
 export interface Hit { id: Id; root: Id; part?: string; handle?: Handle; x: number; y: number; scrub?: number; toggle?: boolean }
@@ -22,6 +23,7 @@ export class Stage {
   onFrame?: () => void;
   constructor(readonly canvas: HTMLCanvasElement, public board: Board) { this.resize(); this.loop = this.loop.bind(this); this.raf = requestAnimationFrame(this.loop); }
   destroy() { cancelAnimationFrame(this.raf); }
+  /** Too narrow for a landscape board: phones, and tablets held upright. */ get small() { return this.w <= 640 || this.h > this.w * 1.15; }
   get w() { return this.canvas.clientWidth || innerWidth; } get h() { return this.canvas.clientHeight || innerHeight; }
   resize() { const r = Math.min(3, devicePixelRatio || 1); this.canvas.width = Math.round(this.w * r); this.canvas.height = Math.round(this.h * r); this.dirty = true; }
   invalidate() { this.dirty = true; }
@@ -38,7 +40,7 @@ export class Stage {
         const d = this.board.drawing(n.id); a = { id: n.id, type: n.type, from: new Map(), d, key, t0: now, ms: instant || this.reduced ? 1 : Math.min(1500, 650 + d.marks.length * 1.2), intro: true, x: n.pos.x, y: n.pos.y, fx: n.pos.x, fy: n.pos.y, k, fk: k, at: d.dur && !instant ? 0 : Infinity, playing: !!d.dur && !instant && !this.reduced, rate: 1, end: d.dur ?? 0, playSeq: n.play?.seq ?? 0, shown: [], view: {}, settled: false };
         this.actors.set(n.id, a); changed.push(n.id);
       } else if (a.key !== key) {
-        const d = this.board.drawing(n.id, Infinity, a.view); const was = a.shown.length ? a.shown : a.d.marks; 
+        const d = this.board.drawing(n.id, Infinity, a.view); const was = a.shown.length ? a.shown : a.d.marks; { const face = (m: any) => `${m.s ?? ''}|${m.stroke ?? m.color ?? ''}`, old = new Map(a.d.marks.map(m => [m.k, face(m)])); const news = [...new Set(d.marks.filter(m => m.part && old.get(m.k) !== face(m)).flatMap(m => m.part!.split('>')))].filter(p => d.parts?.[p]); if (news.length) a.news = news; } 
         a.from = new Map(was.filter(m => (m.o ?? 1) > 0.02).map(m => [m.k, m])); const ty = typeOf(n.type), before = this.lastOut.get(n.id), from = d.dur && before && ty?.resume ? ty.resume(before, this.board.evaluate(n.id)?.out) ?? 0 : 0; a.fromOut = ty?.tween ? before : undefined; a.key = key; a.d = d; a.t0 = now; a.ms = instant || this.reduced ? 1 : 750; a.intro = false; a.settled = false; a.fx = a.x; a.fy = a.y; a.fk = a.k;
         if (d.dur) { kept = from > 0; a.at = instant || this.reduced ? Infinity : Math.min(a.at, from); a.playing = !instant && !this.reduced; a.end = d.dur; a.rate = 1; } else { a.at = Infinity; a.playing = false; }
         changed.push(n.id);
@@ -55,15 +57,17 @@ export class Stage {
 
   // ---- camera
   private region(ids: Id[]): [number, number, number, number] | undefined { let r: [number, number, number, number] | undefined; for (const id of ids) { const b = this.board.box(id); if (!b) continue; r = r ? [Math.min(r[0], b.x), Math.min(r[1], b.y), Math.max(r[2], b.x + b.w), Math.max(r[3], b.y + b.h)] : [b.x, b.y, b.x + b.w, b.y + b.h]; } return r; }
+  private lot: { said?: string; ids: Id[] } = { ids: [] };
   /** Moves only when it must: if what changed is already readable on screen, the camera stays still. */
   private direct(e: Entry, changed: Id[]) {
     const f = this.board.view.focus; if (f && f.seq !== this.focusSeq && f.seq >= e.rev) { this.focusSeq = f.seq; this.focus(f.ids, f.part, e.by === 'planner'); return; }
     if (performance.now() - this.touchedAt < 5000 || this.frozen) return;
     const ids = changed.filter(i => this.board.node(i)); if (!ids.length) return; const near = ids.flatMap(i => { const n = this.board.node(i)!; return n.near && this.board.node(n.near.id) ? [this.board.rootOf(n.near.id)!.id] : []; });
-    const need = this.headed(this.region(ids)!); const s = this.goal.s; const all = this.topicArea(); const whole = all && this.frame(all);
+    /* One sentence can bring several drawings, one after the other: judge by all of them, or the last small one takes the view away from the main one. */
+    if (!e.said || this.lot.said !== e.said) this.lot = { said: e.said, ids: [] }; this.lot.ids = [...new Set([...this.lot.ids.filter(i => this.board.node(i)), ...ids])]; const lot = this.lot.ids.map(i => this.board.rootOf(i)!.id), main = lot.find(i => !/^(?:equation|value|text)$/.test(this.board.node(i)!.type)); const both = this.headed(this.region(lot)!), wideLot = this.frame(both); let keep = main ? [main] : ids; if (wideLot.s < 0.6) for (const i of [...new Set([...e.changes.filter(c => c[0][0] === 'n' && !c[1]).map(c => this.board.rootOf(c[0].slice(2))?.id), ...ids])]) if (i && !keep.includes(i) && this.board.node(i) && this.frame(this.headed(this.region([...keep, i])!)).s >= 0.55) keep = [...keep, i]; const need = wideLot.s >= 0.6 ? both : this.headed(this.region(keep)!); const s = this.goal.s; const all = this.topicArea(); const whole = all && this.frame(all);
     // While everything in this topic fits comfortably, show all of it; after that, keep still or go to what changed.
-    if (whole && whole.s >= 0.7 && e.changes.some(c => c[0][0] === 'n' && !c[1])) { this.fly(whole); return; } if (s > 0.5 && s < 1.7 && this.visible(need, this.goal)) return;
-    const wide = this.headed(this.region([...new Set([...ids, ...near])])!); const c = this.frame(wide); const all4 = this.frame(need); if (c.s >= 0.62) return this.fly(c);
+    if (whole && whole.s >= (this.h < 620 ? 0.8 : 0.72) && e.changes.some(c => c[0][0] === 'n' && !c[1])) { this.fly(whole); return; } if (s > 0.5 && s < 1.7 && this.visible(need, this.goal)) return;
+    const wide = this.headed(this.region([...new Set([...ids, ...near])])!); const c = this.frame(wide); const all4 = this.frame(need); if (c.s >= 0.62 && this.visible(need, c)) return this.fly(c);
     // On a phone, several changed things may only fit when none can be read. Then go to the one the sentence was about.
     const first = ids.length > 1 && all4.s < 0.45 ? e.ops.map(o => this.board.rootOf((o as any).id ?? '')?.id).find(i => i && ids.includes(i)) : undefined; this.fly(first ? this.frame(this.region([first])!) : all4);
   }
@@ -80,8 +84,13 @@ export class Stage {
   }
   /** Shows what someone else is looking at. A small upright screen cannot show a wide view legibly, so it gets the drawing being talked about instead. */
   follow(r: [number, number, number, number], ms?: number) {
-    this.only = undefined; if (this.w > 640) return this.look(r, ms); const on = this.board.roots().filter(n => { const b = this.board.box(n.id); if (!b) return false; const w = Math.min(r[2], b.x + b.w) - Math.max(r[0], b.x), h = Math.min(r[3], b.y + b.h) - Math.max(r[1], b.y); return w > 0 && h > 0 && w * h > 0.4 * Math.min(b.w * b.h, (r[2] - r[0]) * (r[3] - r[1])); }).map(n => n.id); if (!on.length) return this.look(r, ms);
-    const ids = [...this.recent.filter(i => on.includes(i)), ...on.sort((a, b) => this.board.node(b)!.rev - this.board.node(a)!.rev)]; let take = 1, c = this.frame(this.region([ids[0]])!, 1.6); for (let k = 2; k <= on.length; k++) { const d = this.frame(this.region([...new Set(ids)].slice(0, k))!, 1.6); if (d.s < Math.min(0.62, c.s * 0.9)) break; c = d; take = k; } this.only = new Set([...new Set(ids)].slice(0, take)); this.dirty = true; if (Math.abs(c.s - this.goal.s) + Math.hypot(c.x - this.goal.x, c.y - this.goal.y) > 0.5) this.fly(c, ms);
+    this.only = undefined; if (!this.small) return this.look(r, ms); const on = this.board.roots().filter(n => { const b = this.board.box(n.id); if (!b) return false; const w = Math.min(r[2], b.x + b.w) - Math.max(r[0], b.x), h = Math.min(r[3], b.y + b.h) - Math.max(r[1], b.y); return w > 0 && h > 0 && w * h > 0.4 * Math.min(b.w * b.h, (r[2] - r[0]) * (r[3] - r[1])); }).map(n => n.id); if (!on.length) return this.look(r, ms);
+    const ids = [...this.recent.filter(i => on.includes(i)), ...on.sort((a, b) => this.board.node(b)!.rev - this.board.node(a)!.rev)]; let take = 1, c = this.frame(this.region([ids[0]])!, 1.6); for (let k = 2; k <= on.length; k++) { const d = this.frame(this.region([...new Set(ids)].slice(0, k))!, 1.6); if (d.s < Math.min(0.62, c.s * 0.9)) break; c = d; take = k; } this.only = new Set([...new Set(ids)].slice(0, take)); this.dirty = true; if (c.s < 0.62) c = this.near(ids[0], c); if (Math.abs(c.s - this.goal.s) + Math.hypot(c.x - this.goal.x, c.y - this.goal.y) > 0.5) this.fly(c, ms);
+  }
+  /** One drawing is too large to be read whole on this screen: go to the part that changed last, with what surrounds it. */
+  private near(id: Id, c: Cam): Cam {
+    const a = this.actors.get(id), b = this.board.box(id), ps = this.board.drawing(id).parts ?? {}; const on = (a?.news ?? []).map(k => ps[k]).filter(Boolean); if (!b || !on.length || a!.k !== 1) return c; let r = [Infinity, Infinity, -Infinity, -Infinity]; for (const p of on) r = [Math.min(r[0], b.x + p.x - p.r), Math.min(r[1], b.y + p.y - p.r), Math.max(r[2], b.x + p.x + p.r), Math.max(r[3], b.y + p.y + p.r)]; const f = this.frame(r, 0.85); if (f.s <= c.s * 1.1) return c;
+    const u = this.usable(), hw = u.w / 2 / f.s - 10, hh = u.h / 2 / f.s - 10; const mid = (v: number, lo: number, hi: number, h: number) => (hi - lo < 2 * h ? (lo + hi) / 2 : Math.max(lo + h, Math.min(hi - h, v))); const cx = mid((r[0] + r[2]) / 2, b.x, b.x + b.w, hw), cy = mid((r[1] + r[3]) / 2, b.y, b.y + b.h, hh); return { s: f.s, x: cx + (this.w / 2 - (u.x + u.w / 2)) / f.s, y: cy + (this.h / 2 - (u.y + u.h / 2)) / f.s };
   }
   /** Takes in the title when the region starts at the top of the topic. */
   private headed(r: [number, number, number, number]): [number, number, number, number] { const T = this.board.view.topic, t = this.board.topics().find(x => x.id === T); if (!t?.title) return r; const top = Math.min(...this.board.roots().filter(n => n.topic === T && n.pos).map(n => n.pos!.y)); return r[1] > top + 4 || r[0] > t.x + 60 ? r : [Math.min(r[0], t.x), r[1] - 76, Math.max(r[2], t.x + t.title.length * 19), r[3]]; }
@@ -93,7 +102,7 @@ export class Stage {
   fly(c: Cam, ms?: number) { this.camFrom = { ...this.cam }; this.goal = c; this.camT = performance.now(); const d = Math.hypot(c.x - this.cam.x, c.y - this.cam.y) * Math.min(c.s, this.cam.s) + 500 * Math.abs(Math.log(c.s / this.cam.s)); this.camMs = this.reduced ? 1 : ms ?? Math.min(1400, 450 + d * 0.5); this.dirty = true; }
   focus(ids: Id[], part?: string, gently = false) {
     const roots = [...new Set(ids.map(i => this.board.rootOf(i)?.id).filter(Boolean))] as Id[]; if (!roots.length) return; const r = this.region(roots)!; const b = this.board.box(roots[0])!; const q = part && this.board.drawing(roots[0]).parts?.[part];
-    if (q) { const u = this.usable(); const s = Math.min(gently ? Math.max(1.6, Math.min(3, this.goal.s * 1.5)) : 40, (Math.min(u.w, u.h) * 0.4) / q.r); const X = b.x + q.x, Y = b.y + q.y; this.fly({ s, x: X, y: Y + (this.insets.bottom - this.insets.top) / 2 / s }, 1300); } else this.fly(this.frame(this.headed(r), 1.6));
+    if (q) { const u = this.usable(); const s = Math.min(gently ? Math.max(1.6, Math.min(3, this.goal.s * 1.5)) : 40, (Math.min(u.w, u.h) * 0.4) / q.r); const X = b.x + q.x, Y = b.y + q.y; this.fly({ s, x: X, y: Y + (this.insets.bottom - this.insets.top) / 2 / s }, 1300); } else { const q = this.frame(r, 1.6), t = this.frame(this.headed(r), 1.6); this.fly(t.s >= q.s * 0.85 ? t : q); }
   }
   fitAll(instant = false) { this.only = undefined; const r = this.region(this.board.roots().map(n => n.id)); if (!r) return; if (this.board.topics().some(t => t.title)) r[1] -= 76; const c = this.frame(r, 1.2); if (instant) { this.cam = { ...c }; this.goal = c; this.camMs = 0; this.dirty = true; } else this.fly(c); }
   userCamera(c: Partial<Cam>) { this.only = undefined; this.touchedAt = performance.now(); this.camMs = 0; Object.assign(this.cam, c); this.goal = { ...this.cam }; this.dirty = true; }

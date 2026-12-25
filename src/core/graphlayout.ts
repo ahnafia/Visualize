@@ -1,7 +1,7 @@
 /** Deterministic graph layouts: layered (Sugiyama), circle, radial, grid and force. */
 export interface GN { id: string; w: number; h: number } export interface GE { from: string; to: string }
 export type Pt = { x: number; y: number };
-type Laid = { pos: Map<string, Pt>; bends: Map<number, Pt[]> };
+type Laid = { pos: Map<string, Pt>; bends: Map<number, Pt[]>; /** edges that run around a fold: straight pieces, label on the last one */ turn?: Set<number> };
 /** Parts that are not connected to each other are laid out on their own and stacked, so that neither stretches or drifts away from the other. */
 export function layered(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: number | number[] = 90, gapNode = 34): Laid {
   const up = new Map(ns.map(n => [n.id, n.id])); const root = (i: string): string => { while (up.get(i) !== i) i = up.get(i)!; return i; }; for (const e of es) if (up.has(e.from) && up.has(e.to)) up.set(root(e.to), root(e.from));
@@ -13,6 +13,21 @@ export function layered(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: numb
     if (was) at += Math.max(was, part.length) > 1 ? gapNode + 22 : gapNode; was = part.length; const move = (p: Pt): Pt => (dir === 'right' ? { x: p.x - x0, y: p.y - y0 + at } : { x: p.x - x0 + at, y: p.y - y0 }); for (const n of part) pos.set(n.id, move(r.pos.get(n.id)!)); for (const [i, b] of r.bends) bends.set(idx[i][1], b.map(move)); at += dir === 'right' ? y1 - y0 : x1 - x0;
   }
   return { pos, bends };
+}
+/** Lays the unconnected parts of a free network out one by one, side by side, so that they do not push each other away. */
+export function web(ns: GN[], es: GE[], wide = 1000): Map<string, Pt> {
+  const up = new Map(ns.map(n => [n.id, n.id])); const root = (i: string): string => { while (up.get(i) !== i) i = up.get(i)!; return i; }; for (const e of es) if (up.has(e.from) && up.has(e.to)) up.set(root(e.to), root(e.from));
+  const parts = new Map<string, GN[]>(); for (const n of ns) { const r = root(n.id); (parts.get(r) ?? parts.set(r, []).get(r)!).push(n); } if (parts.size < 2) return force(ns, es); const pos = new Map<string, Pt>(); let x = 0, y = 0, row = 0;
+  for (const part of parts.values()) { const p = part.length > 1 ? force(part, es.filter(e => part.some(n => n.id === e.from))) : new Map([[part[0].id, { x: 0, y: 0 }]]); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const n of part) { const q = p.get(n.id)!; x0 = Math.min(x0, q.x - n.w / 2); x1 = Math.max(x1, q.x + n.w / 2); y0 = Math.min(y0, q.y - n.h / 2); y1 = Math.max(y1, q.y + n.h / 2); } if (x && x + x1 - x0 > wide) { x = 0; y += row + 78; row = 0; } for (const n of part) { const q = p.get(n.id)!; pos.set(n.id, { x: q.x - x0 + x, y: q.y - y0 + y }); } x += x1 - x0 + 78; row = Math.max(row, y1 - y0); }
+  return pos;
+}
+/** A long chain is folded into two rows, like a line of text, where the fewest arrows cross the fold. One wide row could only be shown in tiny letters. */
+export function fold(ns: GN[], es: GE[], r: Laid, stub = 40, wide = 1080): Laid {
+  const by = new Map(ns.map(n => [n.id, n])); const L = (n: GN) => r.pos.get(n.id)!.x - n.w / 2, R = (n: GN) => r.pos.get(n.id)!.x + n.w / 2, T = (n: GN) => r.pos.get(n.id)!.y - n.h / 2, B = (n: GN) => r.pos.get(n.id)!.y + n.h / 2; const x0 = Math.min(...ns.map(L)), x1 = Math.max(...ns.map(R)); if (x1 - x0 < wide || Math.max(...ns.map(B)) - Math.min(...ns.map(T)) > 0.42 * (x1 - x0)) return r;
+  let cut: { x: number; c: number } | undefined; for (const x of [...new Set(ns.map(R))]) { if (x < x0 + 0.38 * (x1 - x0) || x > x0 + 0.68 * (x1 - x0) || ns.some(n => L(n) < x && R(n) > x)) continue; const over = es.filter(e => (r.pos.get(e.from)!.x < x) !== (r.pos.get(e.to)!.x < x)); if (over.length > 3 || over.some(e => r.pos.get(e.from)!.x > x)) continue; const c = over.length + Math.abs(x - (x0 + x1) / 2) / (x1 - x0); if (!cut || c < cut.c) cut = { x, c }; } if (!cut) return r;
+  const a = ns.filter(n => r.pos.get(n.id)!.x < cut.x), b = ns.filter(n => r.pos.get(n.id)!.x > cut.x); if (!a.length || !b.length) return r; const low = Math.max(...a.map(B)), gap = 92, dx = x0 + stub - Math.min(...b.map(L)), dy = low + gap - Math.min(...b.map(T)); const pos = new Map(r.pos); for (const n of b) { const q = pos.get(n.id)!; pos.set(n.id, { x: q.x + dx, y: q.y + dy }); } const bends = new Map<number, Pt[]>(), turn = new Set<number>(), rows = new Map<string, number>(), rail = Math.max(...a.map(R)); let k = 0;
+  es.forEach((e, i) => { const la = a.some(n => n.id === e.from), lb = a.some(n => n.id === e.to); if (la === lb) { const m = r.bends.get(i); if (m) bends.set(i, la ? m : m.map(p => ({ x: p.x + dx, y: p.y + dy }))); return; } const f = by.get(e.from)!, t = by.get(e.to)!, p = pos.get(e.from)!, q = pos.get(e.to)!, y = low + gap / 2 - 8 + (rows.get(e.from) ?? rows.set(e.from, k++).get(e.from)!) * 14; const lane = rows.get(e.from)! * 9, right = rail + 24 + lane, first = !b.some(n => n !== t && pos.get(n.id)!.x < q.x && Math.abs(pos.get(n.id)!.y - q.y) < (n.h + t.h) / 2), last = !a.some(n => n !== f && pos.get(n.id)!.x > p.x && Math.abs(pos.get(n.id)!.y - p.y) < (n.h + f.h) / 2); bends.set(i, [...(last ? [{ x: right, y: p.y }, { x: right, y }] : [{ x: p.x, y }]), ...(first ? [{ x: x0 - 10 - lane, y }, { x: x0 - 10 - lane, y: q.y + Math.min(lane, t.h / 3) }] : [{ x: q.x, y }])]); turn.add(i); });
+  return { pos, bends, turn };
 }
 function connected(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: number | number[], gapNode: number): Laid {
   const ids = new Map(ns.map(n => [n.id, n])); const out = new Map<string, string[]>(ns.map(n => [n.id, []])); const flip = new Set<number>(); const st = new Map<string, number>();
