@@ -627,6 +627,93 @@ exports[`each type > chart 1`] = `
 ]
 `;
 
+exports[`each type > chords 1`] = `
+[
+  {
+    "alt": "Dm7 (ii) is D F A C; G7 (V) is G B D F; Cmaj7 (I) is C E G B; C in Dm7 moves to B in G7; F in G7 moves to E in Cmaj7",
+    "marks": {
+      "circle": 24,
+      "path": 9,
+      "text": 21,
+    },
+    "size": [
+      564,
+      246.5,
+    ],
+    "text": [
+      "D @162,161.5",
+      "F @162,139.5",
+      "A @162,117.5",
+      "C @162,95.5",
+      "D @312,161.5",
+      "F @312,139.5",
+      "G @334,128.5",
+      "B @312,106.5",
+      "C @462,172.5",
+      "E @462,150.5",
+      "G @462,128.5",
+      "B @462,106.5",
+      "Dm7 @162,28",
+      "D F A C @162,206",
+      "ii @162,230",
+      "G7 @312,28",
+      "G B D F @312,206",
+      "V @312,230",
+      "Cmaj7 @462,28",
+      "C E G B @462,206",
+      "I @462,230",
+    ],
+    "type": "chords",
+  },
+]
+`;
+
+exports[`each type > circle_of_fifths 1`] = `
+[
+  {
+    "alt": "Circle of fifths, clockwise from the top: C with Am inside, G with Em inside, D with Bm inside, A with F♯m inside, E with C♯m inside, B with G♯m inside, F♯/G♭ with D♯m/E♭m inside, D♭ with B♭m inside, A♭ with Fm inside, E♭ with Cm inside, B♭ with Gm inside, F with Dm inside; highlighted C, Am",
+    "marks": {
+      "circle": 5,
+      "path": 12,
+      "text": 26,
+    },
+    "size": [
+      388,
+      388,
+    ],
+    "text": [
+      "C @194,50",
+      "Am @194,107",
+      "G @270,70.5",
+      "Em @240,119.5",
+      "D @325.5,126",
+      "Bm @273.5,153",
+      "A @346,202",
+      "F♯m @286,199",
+      "E @325.5,278",
+      "C♯m @273.5,245",
+      "B @270,333.5",
+      "G♯m @240,278.5",
+      "F♯/G♭ @194,354",
+      "D♯m E♭m @194,291",
+      "D♭ @118,333.5",
+      "B♭m @148,278.5",
+      "A♭ @62.5,278",
+      "Fm @114.5,245",
+      "E♭ @42,202",
+      "Cm @102,199",
+      "B♭ @62.5,126",
+      "Gm @114.5,153",
+      "F @118,70.5",
+      "Dm @148,119.5",
+      "clockwise: @194,190",
+      "up a fifth @194,209",
+    ],
+    "type": "circle_of_fifths",
+  },
+]
+`;
+
 exports[`each type > crossing 1`] = `
 [
   {
@@ -874,21 +961,17 @@ exports[`each type > keyboard 1`] = `
     "alt": "C major triad: C4, E4, G4; major third, minor third",
     "marks": {
       "rect": 17,
-      "text": 9,
+      "text": 5,
     },
     "size": [
-      280.5,
-      264,
+      256,
+      228,
     ],
     "text": [
       "C @27,174.5",
-      "261.6 @27,208.5",
       "E @95,174.5",
-      "329.6 @95,225.5",
       "G @163,174.5",
-      "392 @163,208.5",
-      "Hz @256,208.5",
-      "major third + minor third @10,250.5",
+      "major third + minor third @10,214.5",
       "C major triad @10,24.5",
     ],
     "type": "keyboard",
