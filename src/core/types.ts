@@ -7,7 +7,7 @@ export interface ComputeCtx { get(id: string | undefined): Dep | undefined }
 export interface Computed { out: any; issues?: Omit<Notice, 'id'>[]; assumptions?: string[] }
 /** Maps an object's own coordinates to its drawing, so other objects can live inside it. */
 export type Frame = { at(x: number, y: number, z?: number): [number, number]; depth?(x: number, y: number, z: number): number; dims: 2 | 3; x: [number, number]; y: [number, number]; z: [number, number]; plot: [number, number, number, number]; carry?(v: number[]): number[] };
-export interface Kid { id: string; def: TypeDef; p: any; out: any; t: number; label?: string; ghosts: Ghost[]; hue: number }
+export interface Kid { id: string; def: TypeDef; p: any; out: any; t: number; label?: string; ghosts: Ghost[]; hue: number; /** revision of its last change */ rev?: number }
 export interface Ghost { p: any; out: any; label: string }
 export interface DrawCtx { id: string; label?: string; p: any; out: any; t: number; kids: Kid[]; ghosts: Ghost[]; view: { yaw?: number; pitch?: number }; get(id: string): Dep | undefined }
 export interface TypeDef {

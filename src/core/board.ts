@@ -1,7 +1,7 @@
 import type { Change, Entry, Id, Node, Notice, Op, Relation, Side, Topic, TxMeta, View } from './ir.ts';
 import { typeOf, allTypes, type Dep, type DrawCtx, type Kid, type Computed } from './types.ts';
 import { checkProps, isFormula, withDefaults } from './schema.ts';
-import { parse } from './expr.ts';
+import { CONST, parse, shown } from './expr.ts';
 import { place, settle, type Box } from './layout.ts';
 import { M, textW, type Drawing } from './marks.ts';
 
@@ -45,17 +45,23 @@ export class Board {
   rootOf(id: Id): Node | undefined { let n = this.node(id); for (let i = 0; n && i < 8; i++) { const h = this.hostOf(n); if (!h) return n; n = h; } return n; }
 
   // ---- the reactive graph
+  /** Text in any drawing can hold a live value: "{homes*rate/100} homes". Gives the names each pair of braces uses, or nothing when the braces are part of the text (TeX, code, a set). */
+  private braces(type: string, key: string, v: string, params?: any): { raw: string; x: ReturnType<typeof parse> }[] {
+    if (!v.includes('{') || v.includes('\\') || /^(?:equation|code|value)$/.test(type) || /^(?:tex|symbol|expr|code|src|id|from|to|on|near|of)$/.test(key)) return [];
+    return [...v.matchAll(/\{([^{}]+)\}/g)].flatMap(m => { try { const x = parse(m[1]); return x.vars.length && x.vars.every(q => !(params && q in params) && this.state.has('n:' + q) && !this.node(q)?.gone) ? [{ raw: m[0], x }] : []; } catch { return []; } });
+  }
   /** Every object id this node's value depends on: explicit references and names inside live formulas. */
   depsOf(n: Node): Id[] {
     const o = new Set<Id>(); const d = typeOf(n.type);
-    const scan = (v: any, f?: any) => {
+    const scan = (v: any, f?: any, key = '') => {
+      if (typeof v === 'string' && !isFormula(v)) for (const b of this.braces(n.type, key, v, n.props.params)) for (const x of b.x.vars) o.add(x);
       if (isFormula(v)) { try { for (const x of parse(v.slice(1)).vars) if (this.state.has('n:' + x)) o.add(x); } catch { /* reported by evaluate */ } }
       else if (f?.k === 'ref' && typeof v === 'string') o.add(v);
-      else if (Array.isArray(v)) for (const x of v) scan(x, f?.of);
-      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) scan(x, f?.k === 'map' ? f.of : f?.fields?.[k]);
+      else if (Array.isArray(v)) for (const x of v) scan(x, f?.of, key);
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) scan(x, f?.k === 'map' ? f.of : f?.fields?.[k], k);
       else if (f?.k === 'expr' && typeof v === 'string') { try { for (const x of parse(v).vars) if (this.node(x)?.type === 'value') o.add(x); } catch { /* same */ } }
     };
-    for (const [k, v] of Object.entries(n.props)) scan(v, d?.schema[k]);
+    for (const [k, v] of Object.entries(n.props)) scan(v, d?.schema[k], k);
     o.delete(n.id); return [...o];
   }
   dependents(id: Id): Id[] {
@@ -71,14 +77,17 @@ export class Board {
   private evalProps(n: Node, props: any, path: Id[]): Evaluated {
     const d = typeOf(n.type)!; const issues: Notice[] = [];
     const get = (id?: Id): Dep | undefined => { if (!id) return; const m = this.node(id); if (!m) return; const e = this.evaluate(id, path)!; return { id, type: m.type, p: e.p, out: e.out }; };
-    const res = (v: any): any => {
-      if (isFormula(v)) {
-        const x = parse(v.slice(1)); const sc: any = {};
+    const run = (x: ReturnType<typeof parse>, v: string) => {
+        const sc: any = {};
         for (const name of x.vars) { const dep = get(name); if (!dep) throw new Error(`"${v}" refers to ${name}, which is not on the board`); sc[name] = dep.out?.value !== undefined && !(dep.out && typeof dep.out === 'object' && usesField(v, name)) ? dep.out.value : dep.out; }
         return x.eval(sc);
-      }
-      if (Array.isArray(v)) return v.map(res);
-      if (v && typeof v === 'object') { const o: any = {}; for (const k of Object.keys(v)) o[k] = res(v[k]); return o; }
+    };
+    const res = (v: any, key = ''): any => {
+      if (isFormula(v)) return run(parse(v.slice(1)), v);
+      if (typeof v === 'string') { for (const b of this.braces(n.type, key, v, props.params)) { const r = run(b.x, '=' + b.raw.slice(1, -1)); if (typeof r === 'number') v = v.replace(b.raw, shown(r)); }
+        /* a formula that cannot be filled in is not something to show a class */ const left = /^(?:diagram|chart|table|timeline)$/.test(n.type) && !v.includes('\\') && /\{(\w+(?:\.\w+)?\s*[-+*\/]\s*[^{}]+)\}/.exec(v); if (left) throw new Error(`"{${left[1]}}" uses a name that is not on the board`); return v; }
+      if (Array.isArray(v)) return v.map(x => res(x, key));
+      if (v && typeof v === 'object') { const o: any = {}; for (const k of Object.keys(v)) o[k] = res(v[k], k); return o; }
       return v;
     };
     try {
@@ -103,13 +112,13 @@ export class Board {
     const ghosts = (m: Node) => (m.ghosts ?? []).map(g => ({ label: g.label, ...this.evalProps(m, g.props, [m.id]) })).filter(g => g.ok).map(g => ({ p: g.p, out: g.out, label: g.label }));
     if (!e.ok || !d.draw) r = broken(n, e);
     else try {
-      const kids: Kid[] = kn.map((k, i) => ({ k, i, v: this.evaluate(k.id)! })).filter(x => x.v.ok).map(({ k, i, v }) => ({ id: k.id, def: typeOf(k.type)!, p: v.p, out: v.out, t, label: k.label, ghosts: ghosts(k), hue: i }));
+      const kids: Kid[] = kn.map((k, i) => ({ k, i, v: this.evaluate(k.id)! })).filter(x => x.v.ok).map(({ k, i, v }) => ({ id: k.id, def: typeOf(k.type)!, p: v.p, out: v.out, t, label: k.label, ghosts: ghosts(k), hue: i, rev: k.rev }));
       const c: DrawCtx = { id, label: n.label, p: e.p, out: e.out, t, kids, ghosts: ghosts(n), view, get };
       r = d.draw(c);
       for (const k of kids) { const dd = k.def.durOn?.(k.out); if (dd) r.dur = Math.max(r.dur ?? 0, dd); }
     } catch (x: any) { r = broken(n, { issues: [{ severity: 'error', text: `${d.title} could not be drawn: ${x.message}` }] }); }
     // A version drawn beside another says which one it is.
-    if (n.label && !/[\\{]/.test(n.label) && n.variantOf && !r.marks.some((m: any) => m.t === 'text' && String(m.s).toLowerCase().includes(n.label!.toLowerCase()))) { const w = textW(n.label, 15, 600); r = { ...r, w: Math.max(r.w, w + 24), h: r.h + 26, marks: [...r.marks, M.text('variant', 12, r.h + 12, n.label, 15, 'ink', 'l', { weight: 600 })], alt: `${n.label}: ${r.alt ?? ''}` }; }
+    if (n.label && !/[\\{]/.test(n.label) && n.variantOf && !r.marks.some((m: any) => m.t === 'text' && String(m.s).toLowerCase().includes(n.label!.toLowerCase()))) { const w = textW(n.label, 15, 600); r = { ...r, w: Math.max(r.w, w + 24), h: r.h + 26, marks: [...r.marks, M.text('variant', Math.max(r.w, w + 24) / 2, r.h + 12, n.label, 15, 'ink', 'c', { weight: 600 })], alt: `${n.label}: ${r.alt ?? ''}` }; }
     if (n.collapsed) r = { ...r, w: r.w * 0.4, h: r.h * 0.4 };
     if (ck) this.draws.set(ck, r); return r;
   }
@@ -138,6 +147,8 @@ export class Board {
       }
     }
     if (strict && rejected.length) { this.rollback(before); return { rejected }; }
+    // The lecture is where its last change was: what is said next belongs there, and so does the view.
+    if (!ops.some(o => o.op === 'topic' || o.op === 'focus') && touched.size) { const at = new Set([...touched].map(i => this.node(i) && this.rootOf(i)?.topic).filter(Boolean) as string[]); if (at.size === 1 && !at.has(this.view.topic) && ops.some(o => /^(?:create|update|transform|branch|restore)$/.test(o.op))) set('view', { ...this.view, topic: [...at][0] }); }
     this.layout(set, touched, fresh);
     const affected = new Set(touched); for (const t of touched) for (const d of this.dependents(t)) affected.add(d);
     for (const id of affected) { const n = this.node(id); if (n) for (const i of this.evaluate(id)?.issues ?? []) notices.push(i); }
@@ -158,6 +169,12 @@ export class Board {
     for (const s of stale) { this.evals.delete(s); this.draws.delete(s); let m = this.anyNode(s); for (let i = 0; m?.props.on && i < 8; i++) { this.draws.delete(m.props.on); this.evals.delete(m.props.on); m = this.anyNode(m.props.on); } }
   }
 
+  /** The part of a drawing that a name means: its own name for the part, or the words written on it. A name that means nothing is refused, so that whoever asked can choose again. */
+  private partFor(n: Node, part: string): string {
+    const d = this.drawing(n.id), on = new Map<string, string>(); for (const k of Object.keys(d.parts ?? {})) on.set(k, (d.parts![k] as any).say?.join(' ') ?? ''); for (const m of d.marks as any[]) if (m.part) on.set(m.part, `${on.get(m.part) ?? ''} ${m.t === 'text' ? m.s : ''}`);
+    if (on.has(part) || !on.size || this.childrenOf(n.id).some(c => part === c.id || part.startsWith(c.id + '.'))) return part; const flat = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `; const w = flat(part); const hit = [...on].find(([k]) => flat(k) === w) ?? (w.trim() ? [...on].find(([, s]) => flat(s).includes(w)) ?? [...on].find(([, s]) => w.trim().split(' ').every(x => flat(s).includes(` ${x}`))) : undefined);
+    if (hit) return hit[0]; throw new OpError(`${n.id} has no part "${part}" (has: ${[...on].slice(0, 30).map(([k, s]) => (s.trim() && s.trim() !== k ? `${k}=${s.trim().slice(0, 24)}` : k)).join(', ')})`);
+  }
   private need(id: Id): Node { const n = this.node(id); if (!n) throw new OpError(`there is no object "${id}" on the board (have: ${this.nodes().map(x => x.id).slice(-24).join(', ') || 'nothing'})`); return n; }
   /** Rejects work computed against a board that has since moved on. */
   private fresh(n: Node, keys: string[], meta: TxMeta) {
@@ -175,8 +192,9 @@ export class Board {
     const verify = (id: Id) => { const e = this.evaluate(id)!; if (!e.ok) throw new OpError(e.issues[0]?.text ?? 'could not be computed'); };
     const def = (t: string) => { const d = typeOf(t); if (!d) throw new OpError(`unknown type "${t}" (known: ${allTypes().map(q => q.type).join(', ')})`); return d; };
     const props = (t: string, p: any, partial: boolean) => { const errs: string[] = []; const o = checkProps(def(t).schema, p ?? {}, '', errs, partial); if (errs.length) throw new OpError(errs.slice(0, 4).join('; ')); return o; };
+    /* what a question took off the board comes back with its answer */ const unhide = () => { for (const i of this.view.hidden ?? []) { const n = this.anyNode(i) as (Node & { gone?: boolean }) | undefined; if (!n?.gone) continue; const { gone: _, ...c } = n; const host = c.props.on && this.anyNode(c.props.on); if (host && host.gone && !this.view.hidden!.includes(host.id)) continue; put(c as Node); } };
     switch (op.op) {
-      case 'create': {
+      case 'create': { if (op.type === 'value' && CONST.has(op.id)) throw new Error(`"${op.id}" is a mathematical constant in expressions; give this value another id and set its symbol to ${op.id}`);
         if (!ID.test(op.id ?? '')) throw new OpError(`"${op.id}" is not a valid id`);
         if (this.node(op.id)) throw new OpError(`"${op.id}" already exists; use update`);
         const { id, type } = op; const d = def(type); const p = props(type, op.props, false); const near = op.near && this.node(op.near.id) ? { id: op.near.id, side: op.near.side ?? ('right' as Side) } : undefined;
@@ -184,7 +202,7 @@ export class Board {
         put(n); verify(n.id); if (!this.hostOf(n)) { if (!d.draw) throw new OpError(`${type} must be placed inside ${d.inside?.join(' or ')} with "on"`); } x.fresh.push(n.id); return;
       }
       case 'update': {
-        const n = this.need(op.id); const d = def(n.type); const raw = op.props ?? {}; const patch = props(n.type, d.patch ? d.patch(n.props, raw) : raw, true); this.fresh(n, Object.keys(patch), x.meta);
+        const n = this.need(op.id); const d = def(n.type); const raw = op.props ?? {}; const patch = props(n.type, named(n.props, d.patch ? d.patch(n.props, raw) : raw), true); this.fresh(n, Object.keys(patch), x.meta);
         const next = { ...n.props }; for (const [k, v] of Object.entries(patch)) v === null ? delete next[k] : (next[k] = v);
         const errs: string[] = []; checkProps(d.schema, next, '', errs, false); if (errs.length) throw new OpError(errs[0]);
         put({ ...n, epistemic: n.epistemic === 'assumed' && x.meta.said && Object.keys(patch).some(k => /^(?:expr|rows|value|data|v|refs|params)$/.test(k)) ? 'stated' : n.epistemic, props: next, label: op.label ?? (n.label && Object.keys(patch).some(k => typeof n.props[k] === 'string' && n.props[k].length > 2 && n.props[k] !== next[k] && n.label!.toLowerCase().includes(n.props[k].toLowerCase().replace(/_/g, ' '))) ? undefined : n.label), ghosts: op.compare ? [...(n.ghosts ?? []), { props: n.props, label: describePatch(n.props, patch) }].slice(-3) : n.ghosts }); verify(n.id); return;
@@ -195,7 +213,7 @@ export class Board {
       }
       case 'branch': {
         const n = this.need(op.from); if (this.node(op.id)) throw new OpError(`"${op.id}" already exists`); if (!ID.test(op.id)) throw new OpError(`"${op.id}" is not a valid id`);
-        const patch = props(n.type, op.props, true); const next = clone(n.props); for (const [k, v] of Object.entries(patch)) v === null ? delete next[k] : (next[k] = v);
+        const dt = def(n.type); const patch = props(n.type, named(n.props, dt.patch ? dt.patch(n.props, op.props ?? {}) : op.props), true); const next = clone(n.props); for (const [k, v] of Object.entries(patch)) v === null ? delete next[k] : (next[k] = v);
         put({ id: op.id, type: n.type, props: next, label: op.label, topic: this.view.topic, near: { id: this.rootOf(n.id)!.id, side: 'right' }, variantOf: n.id, epistemic: 'derived', said: x.meta.said, born: x.now, rev: x.rev }); const both = typeOf(n.type)?.pair?.(n.props, next); if (both) { put({ ...this.need(n.id), props: { ...n.props, ...both } }); put({ ...this.need(op.id), props: { ...next, ...both } }); } verify(op.id); x.fresh.push(op.id); return;
       }
       case 'delete': { const n = this.need(op.id); for (const c of this.childrenOf(n.id)) put({ ...c, gone: true }); const dep = this.dependents(n.id); put({ ...n, gone: true, hl: undefined }); for (const d of dep) { const m = this.node(d); if (m && !this.evaluate(d)!.ok) put({ ...m, gone: true }); } return; }
@@ -218,20 +236,22 @@ export class Board {
       }
       case 'relate': { this.need(op.from); this.need(op.to); set(`r:${op.from}>${op.to}`, { from: op.from, to: op.to, kind: op.kind, label: op.label }); return; }
       case 'unrelate': set(`r:${op.from}>${op.to}`, undefined); return;
-      case 'highlight': { const n = this.need(op.id), part = op.part; if (op.only) for (const m of this.nodes()) if (m.hl) set('n:' + m.id, { ...m, hl: undefined }); set('n:' + n.id, { ...this.need(op.id), hl: [...(op.only ? [] : n.hl ?? []).filter(h => h.part !== part), { part: op.part, color: op.color }] }); return; }
+      case 'highlight': { const n = this.need(op.id), part = op.part === undefined ? undefined : this.partFor(n, op.part); if (op.only) for (const m of this.nodes()) if (m.hl) set('n:' + m.id, { ...m, hl: undefined }); set('n:' + n.id, { ...this.need(op.id), hl: [...(op.only ? [] : n.hl ?? []).filter(h => h.part !== part), { part, color: op.color }] }); return; }
       case 'unhighlight': for (const m of this.nodes()) if (m.hl && (!op.id || op.id === m.id)) set('n:' + m.id, { ...m, hl: undefined }); return;
-      case 'focus': { const ids = op.ids.filter(i => this.node(i)); if (!ids.length) throw new OpError('nothing to focus on'); for (const i of ids) { const r = this.rootOf(i)!; if (r.collapsed) set('n:' + r.id, { ...r, collapsed: undefined }); } set('view', { ...this.view, focus: { ids, part: op.part, seq: x.rev } }); return; }
+      case 'focus': { const ids = op.ids.filter(i => this.node(i)); if (!ids.length) throw new OpError('nothing to focus on'); for (const i of ids) { const r = this.rootOf(i)!; if (r.collapsed) set('n:' + r.id, { ...r, collapsed: undefined }); } set('view', { ...this.view, topic: this.rootOf(ids[0])!.topic || this.view.topic, focus: { ids, part: op.part, seq: x.rev } }); return; }
       case 'play': { const n = this.need(op.id); set('n:' + n.id, { ...n, play: { from: op.from ?? 0, to: op.to, rate: op.rate ?? 1, seq: x.rev } }); return; }
       case 'pin': { const n = this.need(op.id); set('n:' + n.id, { ...n, pinned: op.value ?? true, collapsed: undefined }); return; }
       case 'collapse': { const n = this.need(op.id); if (n.pinned && op.value !== false) throw new OpError(`${op.id} is pinned`); put({ ...n, collapsed: (op.value ?? true) || undefined }); return; }
-      case 'move': { const n = this.need(op.id); if (this.hostOf(n)) throw new OpError(`${op.id} lives inside ${n.props.on}`); if (op.near) { this.need(op.near.id); put({ ...n, pos: undefined, held: undefined, near: { id: op.near.id, side: op.near.side ?? 'right' } }); x.fresh.push(n.id); } else put({ ...n, pos: { x: op.x ?? n.pos!.x, y: op.y ?? n.pos!.y }, held: true }); return; }
+      case 'move': { const n = this.need(op.id); if (this.hostOf(n)) throw new OpError(`${op.id} lives inside ${n.props.on}`); if (op.near) { this.need(op.near.id); put({ ...n, pos: undefined, held: undefined, near: { id: op.near.id, side: op.near.side ?? 'right', firm: true } }); x.fresh.push(n.id); } else put({ ...n, pos: { x: op.x ?? n.pos!.x, y: op.y ?? n.pos!.y }, held: true }); return; }
       case 'topic': {
+        if (op.rename) { const t = this.topics().find(t => t.id === (op.id ?? this.view.topic)); if (!t) throw new OpError('there is no topic to rename'); set('t:' + t.id, { ...t, title: op.title.slice(0, 90) }); return; }
+        unhide();
         const cur = this.topics(); /* also when this same sentence drew something before it named the subject */ const own = (n: Node) => !cur[cur.length - 1].title && x.meta.by === 'planner' && !!x.meta.said && n.said === x.meta.said; const empty = cur.length && !this.nodes().some(n => n.topic === cur[cur.length - 1].id && !own(n)) ? cur[cur.length - 1] : undefined;
         const id = empty?.id ?? op.id ?? `t${cur.length + 1}`; let right = 0; for (const b of this.boxes()) right = Math.max(right, b.x + b.w);
-        set('t:' + id, { id, title: op.title.slice(0, 90), x: empty?.x ?? (cur.length ? right + 260 : 0), at: empty?.at ?? cur.length }); set('view', { ...this.view, topic: id, focus: undefined, asking: undefined }); return;
+        set('t:' + id, { id, title: op.title.slice(0, 90), x: empty?.x ?? (cur.length ? right + 260 : 0), at: empty?.at ?? cur.length }); set('view', { ...this.view, topic: id, focus: undefined, asking: undefined, hidden: undefined }); return;
       }
-      case 'ask': set('view', { ...this.view, asking: op.text.slice(0, 200) }); return;
-      case 'answered': set('view', { ...this.view, asking: undefined }); return;
+      case 'ask': { const ids = (op.hide ?? []).flatMap(i => (this.node(i) ? [i, ...this.childrenOf(i).map(c => c.id)] : [])); for (const i of ids) put({ ...this.need(i), gone: true, hl: undefined }); const hidden = [...new Set([...(this.view.hidden ?? []), ...ids])]; set('view', { ...this.view, asking: op.text.slice(0, 200), hidden: hidden.length ? hidden : undefined }); return; }
+      case 'answered': unhide(); set('view', { ...this.view, asking: undefined, hidden: undefined }); return;
       case 'notice': x.notices.push({ text: op.text.slice(0, 400), severity: op.severity ?? 'info' }); return;
       default: throw new OpError(`unknown operation "${(op as any).op}"`);
     }
@@ -242,7 +262,7 @@ export class Board {
       const n = this.node(id); if (!n || this.hostOf(n)) continue; const d = this.drawing(id); const topic = this.state.get('t:' + n.topic) ?? { x: 0 };
       const near = n.near && this.rootOf(n.near.id); const nb = near?.pos && this.box(near.id);
       const last = this.roots().filter(m => m.topic === n.topic && m.pos && m.id !== id).sort((a, b) => b.born - a.born || b.rev - a.rev)[0];
-      pos(id, place({ w: d.w, h: d.h }, this.boxes().filter(b => b.id !== id), topic.x, nb && nb.id !== id ? { box: nb, side: n.near!.side } : undefined, last && this.box(last.id), n.topic ? new Set(this.roots().filter(m => m.topic === n.topic).map(m => m.id)) : undefined));
+      pos(id, place({ w: d.w, h: d.h }, this.boxes().filter(b => b.id !== id), topic.x, nb && nb.id !== id ? { box: nb, side: n.near!.side, firm: n.near!.firm } : undefined, last && this.box(last.id), n.topic ? new Set(this.roots().filter(m => m.topic === n.topic).map(m => m.id)) : undefined));
     }
     const grown = new Set<Id>(); for (const t of touched) { const r = this.rootOf(t); if (r?.pos) grown.add(r.id); for (const q of this.dependents(t)) { const s = this.rootOf(q); if (s?.pos) grown.add(s.id); } }
     for (const n of this.roots()) if (!n.pos) pos(n.id, place(this.drawing(n.id), this.boxes(), this.state.get('t:' + n.topic)?.x ?? 0));
@@ -257,7 +277,7 @@ export class Board {
     const e = this.flip(kind, by); if (!e?.group) return e; let last = e;
     for (;;) { const rev = kind === 'redo' ? this.undone.at(-1) : this.nextUndo()?.rev; const t = rev === undefined ? undefined : this.log.find(x => x.rev === rev); if (t?.group !== e.group) return last; last = this.flip(kind, by) ?? last; }
   }
-  private nextUndo() { const done = new Set(this.undone); return this.log.findLast(e => e.kind === 'tx' && !done.has(e.rev) && !this.dead.has(e.rev) && e.changes.some(c => c[0] !== 'view')); }
+  private nextUndo() { const done = new Set(this.undone); return this.log.findLast(e => e.kind === 'tx' && !done.has(e.rev) && !this.dead.has(e.rev) && e.changes.some(c => c[0] !== 'view' || /* a question that is still up is the last thing that was done */ !!(c[2] as any)?.asking && (c[2] as any).asking !== (c[1] as any)?.asking && (c[2] as any).asking === this.view.asking)); }
   private flip(kind: 'undo' | 'redo', by: string): Entry | undefined {
     let target: Entry | undefined;
     if (kind === 'redo') { const r = this.undone.pop(); target = this.log.find(e => e.rev === r); }
@@ -276,5 +296,7 @@ export class Board {
   static replay(log: Entry[], upTo = Infinity): Board { const b = new Board(); for (const e of log) { if (e.rev > upTo) break; b.applyEntry(e); } return b; }
 }
 function usesField(f: string, name: string) { return new RegExp(`\\b${name}\\.\\w`).test(f); }
+/** Changing one named quantity leaves the others as they are. */
+const named = (was: any, q: any) => (q?.params && was?.params && typeof q.params === 'object' ? { ...q, params: Object.fromEntries(Object.entries({ ...was.params, ...q.params }).filter(([, v]) => v !== null)) } : q);
 function describePatch(before: any, patch: any): string { return Object.keys(patch).slice(0, 2).map(k => { const v = before[k]; return typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean' ? `${k.replace(/_/g, ' ')} ${v}` : 'before'; }).join(', ') || 'before'; }
 function broken(n: Node, e: { issues: Notice[] }): Drawing { const s = e.issues[0]?.text ?? 'Cannot be drawn'; return { w: 320, h: 90, marks: [M.rect('b', 1, 1, 318, 88, { stroke: 'faint', dash: [6, 6] }), ...M.para('t', 16, 34, s, 14, 288, 'dim')], alt: s }; }

@@ -6,10 +6,10 @@ import type { Model } from '../lang/planner.ts';
 import type { Caps, Role, ToClient, ToServer } from '../shared/protocol.ts';
 import { store } from './dom.ts';
 
-export type Note = Event | { t: 'ready' } | { t: 'link'; up: boolean } | { t: 'cam'; r: [number, number, number, number] } | { t: 'viewers'; n: number } | { t: 'caption'; seg: Segment } | { t: 'captions'; on: boolean } | { t: 'asked'; for: 'captions' } | { t: 'gone' } | { t: 'rejected'; why: string };
+export type Note = Event | { t: 'ready' } | { t: 'link'; up: boolean } | { t: 'cam'; r: [number, number, number, number] } | { t: 'viewers'; n: number } | { t: 'caption'; seg: Segment } | { t: 'captions'; on: boolean; past?: Segment[] } | { t: 'asked'; for: 'captions' } | { t: 'gone' } | { t: 'rejected'; why: string };
 export interface Session {
   board: Board; role: Role; caps: Caps; transcript: Segment[]; readonly shared: boolean; room?: string;
-  say(text: string): void; partial(text: string): void; ops(o: Op[], said?: string, group?: string): void; undo(): void; redo(): void; freeze(v: boolean): void; mic(on: boolean): void; audio(pcm: Int16Array): void; cam(r: [number, number, number, number]): void; captions(on: boolean): void; askCaptions(): void; forget(): void; close(): void;
+  say(text: string): void; partial(text: string): void; ops(o: Op[], said?: string, group?: string): void; undo(): void; redo(): void; freeze(v: boolean): void; mic(on: boolean): void; audio(pcm: Int16Array): void; cam(r: [number, number, number, number]): void; captions(on: boolean, all?: boolean): void; askCaptions(): void; forget(): void; close(): void;
 }
 export class LocalSession implements Session {
   board: Board; role: Role = 'instructor'; caps: Caps; transcript: Segment[]; readonly shared = false; private mind: Conductor; private saving = 0;
@@ -37,12 +37,12 @@ export class RemoteSession implements Session {
         case 'welcome': this.role = m.role; this.caps = m.caps; this.tries = 0; if (m.full) { this.board = Board.replay(m.log); } else for (const e of m.log) this.board.applyEntry(e); this.transcript.splice(0, Infinity, ...m.transcript); this.ready = true; this.on({ t: 'ready' }); this.on({ t: 'link', up: true }); this.on({ t: 'captions', on: m.caps.captions }); for (const q of this.queue.splice(0)) this.send(q); if (this.wantMic) this.send({ t: 'mic', on: true }); return;
         case 'entry': try { const had = this.board.rev; this.board.applyEntry(m.e); if (this.board.rev > had) this.onEntry(m.e); } catch { this.board = new Board(); ws.close(); } return;
         case 'event': if (m.e.t === 'heard') { const i = this.transcript.findIndex(s => s.id === (m.e as any).seg.id); if (i < 0) this.transcript.push(m.e.seg); } this.on(m.e); return;
-        case 'caps': this.caps = m.caps; return; case 'gone': this.done = true; this.on(m); return; case 'error': this.done = true; this.on({ t: 'gone' }); return; case 'rejected': this.on({ t: 'rejected', why: m.why }); return; case 'captions': this.caps.captions = m.on; this.on(m); return; default: this.on(m as Note);
+        case 'caps': this.caps = m.caps; return; case 'gone': this.done = true; this.on(m); return; case 'error': this.done = true; this.on({ t: 'gone' }); return; case 'rejected': this.on({ t: 'rejected', why: m.why }); return; case 'captions': this.caps.captions = m.on; if (m.past) this.transcript.splice(0, Infinity, ...m.past); this.on(m); return; default: this.on(m as Note);
       } };
     ws.onclose = () => { this.ready = false; if (this.done) return; this.on({ t: 'link', up: false }); setTimeout(() => { if (!this.done && this.ws === ws) this.open(); }, Math.min(8000, 250 * 2 ** this.tries++) * (0.7 + Math.random() * 0.6)); };
   }
   private send(m: ToServer) { if (this.ready && this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); else if (m.t !== 'partial' && m.t !== 'cam' && m.t !== 'mic' && this.queue.length < 500) this.queue.push(m); }
   say(text: string) { this.send({ t: 'say', text }); } partial(text: string) { this.send({ t: 'partial', text }); } ops(ops: Op[], said?: string, group?: string) { this.send({ t: 'ops', ops, said, ref: group }); } undo() { this.send({ t: 'undo' }); } redo() { this.send({ t: 'redo' }); } freeze(v: boolean) { this.send({ t: 'freeze', v }); }
-  mic(on: boolean) { this.wantMic = on; this.send({ t: 'mic', on }); } audio(pcm: Int16Array) { if (this.ready && this.ws?.readyState === 1 && this.ws.bufferedAmount < 400_000) this.ws.send(pcm.buffer as ArrayBuffer); } cam(r: [number, number, number, number]) { this.send({ t: 'cam', r }); } captions(on: boolean) { this.send({ t: 'captions', on }); } askCaptions() { this.send({ t: 'ask', for: 'captions' }); } forget() { this.send({ t: 'forget' }); }
+  mic(on: boolean) { this.wantMic = on; this.send({ t: 'mic', on }); } audio(pcm: Int16Array) { if (this.ready && this.ws?.readyState === 1 && this.ws.bufferedAmount < 400_000) this.ws.send(pcm.buffer as ArrayBuffer); } cam(r: [number, number, number, number]) { this.send({ t: 'cam', r }); } captions(on: boolean, all?: boolean) { this.send({ t: 'captions', on, ...(all ? { all } : {}) }); } askCaptions() { this.send({ t: 'ask', for: 'captions' }); } forget() { this.send({ t: 'forget' }); }
   close() { this.done = true; removeEventListener('online', this.wake); document.removeEventListener('visibilitychange', this.wake); this.ws?.close(); }
 }

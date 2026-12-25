@@ -75,7 +75,7 @@ exports[`each lecture script > linear algebra 1`] = `
       "−2 @329,278",
       "2 @329,149",
       "4 @329,84.5",
-      "area × 2 @375.5,240.5",
+      "area × 2 @346.5,243",
     ],
     "type": "axes",
   },
@@ -99,9 +99,9 @@ exports[`each lecture script > market 1`] = `
   {
     "alt": "Market: 2D coordinates, quantity across, price up; supply: y equals 1 plus 0.8x; demand: y equals 9 minus 0.8x plus 1.6, before: 9 minus 0.8x; Equilibrium: (6, 5.8)",
     "marks": {
-      "circle": 1,
-      "path": 23,
-      "text": 19,
+      "circle": 2,
+      "path": 24,
+      "text": 21,
     },
     "size": [
       670,
@@ -124,7 +124,9 @@ exports[`each lecture script > market 1`] = `
       "quantity @626,510",
       "price @58,50",
       "supply @546,91.5",
+      "demand before @470.5,432.5",
       "demand @560,300",
+      "before (5, 5) @279,314",
       "Equilibrium (6, 5.8) @441.5,228.5",
       "Market @46,24",
     ],
@@ -852,6 +854,29 @@ exports[`each type > equation 1`] = `
 ]
 `;
 
+exports[`each type > exchange 1`] = `
+[
+  {
+    "alt": "Exchange between Buyer and Seller, in order of time. 1. Buyer to Seller: offer: 90; 2. Seller to Buyer: counter-offer: 110",
+    "marks": {
+      "path": 4,
+      "text": 4,
+    },
+    "size": [
+      323.5,
+      213.5,
+    ],
+    "text": [
+      "Buyer @37,27.5",
+      "Seller @287,27.5",
+      "offer: 90 @162,67.5",
+      "counter-offer: 110 @162,132",
+    ],
+    "type": "exchange",
+  },
+]
+`;
+
 exports[`each type > figure 1`] = `
 [
   {
@@ -1401,6 +1426,36 @@ exports[`each type > search_tree 1`] = `
 ]
 `;
 
+exports[`each type > staff 1`] = `
+[
+  {
+    "alt": "G major scale: G, A, B, C, D, E, F♯, G; half step between B and C",
+    "marks": {
+      "path": 16,
+      "text": 11,
+    },
+    "size": [
+      602,
+      217,
+    ],
+    "text": [
+      "♯ @459,73.5",
+      "G @132,167.5",
+      "A @190,167.5",
+      "B @248,167.5",
+      "C @306,167.5",
+      "D @364,167.5",
+      "E @422,167.5",
+      "F♯ @480,167.5",
+      "G @538,167.5",
+      "half step @277,201.5",
+      "G major scale @12,26.5",
+    ],
+    "type": "staff",
+  },
+]
+`;
+
 exports[`each type > system 1`] = `
 [
   {
@@ -1537,13 +1592,13 @@ exports[`each type > timeline 1`] = `
       "text": 6,
     },
     "size": [
-      718.5,
+      538.5,
       116,
     ],
     "text": [
-      "1799 @604,25",
-      "Napoleon takes @604,43",
-      "power @604,61",
+      "1799 @424,25",
+      "Napoleon takes @424,43",
+      "power @424,61",
       "1789 @44,25",
       "Storming of the @44,43",
       "Bastille @44,61",

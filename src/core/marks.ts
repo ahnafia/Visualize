@@ -50,7 +50,7 @@ export const M = {
 /** Typeset maths at (x, baseline y). */
 export function maths(k: string, src: string, x: number, y: number, size: number, color: Color = 'ink', align: 'l' | 'c' | 'r' = 'l', o: O = {}): { marks: Mark[]; box: TexBox; w: number; h: number; up: number; down: number } {
   const b = typeset(src); const w = b.w * size; const x0 = align === 'l' ? x : align === 'c' ? x - w / 2 : x - w;
-  const marks: Mark[] = b.error ? [M.text(k + '/raw', x0, y, src, size * 0.7, 'coral', 'l', o)] : b.glyphs.map(g => {
+  const marks: Mark[] = b.error ? [M.text(k + '/raw', x0, y, plain(src.replace(/\\(?:text|mathrm|operatorname|textcolor\{\w+\}|class\{\w+\})\s*\{([^{}]*)\}/g, '$1').replace(/\\[ ,;!]/g, ' ').replace(/\\([$%#&])/g, '$1')), size * 0.8, color, 'l', o)] : b.glyphs.map(g => {
     const base = { ...o, k: `${k}/${g.id}`, part: g.part ?? o.part };
     const c = (g.color as Color) ?? color, X = x0 + g.x * size, Y = y + g.y * size;
     return g.d ? { ...base, t: 'glyph', x: X, y: Y, sx: g.sx * size, sy: g.sy * size, d: g.d, color: c } as Mark
@@ -88,9 +88,9 @@ export function spread(tags: Tag[], avoid: [number, number, number, number][] = 
   const used = [...avoid]; const out: Mark[] = [];
   for (const g of tags) {
     const size = g.size ?? 15; const m = g.math ? maths(g.k, g.s, 0, 0, size, g.color ?? 'ink') : undefined;
-    const w = m ? m.w : textW(g.s, size), up = m ? m.up : size * 0.75, dn = m ? m.down : size * 0.22, r = (g.r ?? 6) + 5;
+    const rows = m ? [g.s] : g.s.split('\n'); const w = m ? m.w : Math.max(...rows.map(s => textW(s, size))), up = m ? m.up : size * 0.75, dn = m ? m.down : size * (0.22 + 1.2 * (rows.length - 1)), r = (g.r ?? 6) + 5;
     const d = g.dir ?? [1, -1]; const L = Math.hypot(...d) || 1; let best: any, cost = 1e9;
-    for (const [i, a] of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI].entries()) for (const far of [1, 1.9, 3.4]) {
+    for (const [i, a] of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI].entries()) for (const far of [1, 1.9, 3.4, 5.5]) {
       const ux = (d[0] * Math.cos(a) - d[1] * Math.sin(a)) / L, uy = (d[0] * Math.sin(a) + d[1] * Math.cos(a)) / L;
       const cx = g.x + ux * (r * far + w / 2 * Math.abs(ux)), cy = g.y + uy * (r * far + (up + dn) / 2 * Math.abs(uy)); const b: [number, number, number, number] = [cx - w / 2, cy - (up + dn) / 2, w, up + dn];
       let c = i * 3 + (far - 1) * 9; for (const u of used) { const ox = Math.min(b[0] + b[2], u[0] + u[2]) - Math.max(b[0], u[0]), oy = Math.min(b[1] + b[3], u[1] + u[3]) - Math.max(b[1], u[1]); if (ox > -3 && oy > -2) c += 60 + Math.max(0, ox) * Math.max(0, oy); }
@@ -98,7 +98,7 @@ export function spread(tags: Tag[], avoid: [number, number, number, number][] = 
       if (c < cost) { cost = c; best = b; } if (c === 0) break;
     }
     used.push(best); const y = best[1] + up;
-    if (m) out.push(...shift(m.marks, best[0], y).map(q => ({ ...q, z: g.z ?? 9, part: q.part ?? g.part }))); else out.push(M.text(g.k, best[0], y, g.s, size, g.color ?? 'ink', 'l', { z: g.z ?? 9, halo: true, part: g.part }));
+    if (m) out.push(...shift(m.marks, best[0], y).map(q => ({ ...q, z: g.z ?? 9, part: q.part ?? g.part }))); else rows.forEach((s, i) => out.push(M.text(i ? `${g.k}.${i}` : g.k, rows.length > 1 ? best[0] + w / 2 : best[0], y + i * size * 1.2, s, size, g.color ?? 'ink', rows.length > 1 ? 'c' : 'l', { z: g.z ?? 9, halo: true, part: g.part })));
   }
   return out;
 }

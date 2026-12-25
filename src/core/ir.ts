@@ -7,7 +7,7 @@ export interface Highlight { part?: string; color?: string }
 export interface Node {
   id: Id; type: string; props: Record<string, any>; label?: string; topic: Id;
   /** top-left on the board; absent for objects that live inside another object's coordinates (`props.on`) */
-  pos?: { x: number; y: number }; near?: { id: Id; side: Side };
+  pos?: { x: number; y: number }; near?: { id: Id; side: Side; /** asked for in so many words */ firm?: boolean };
   /** placed by hand: layout will never move it */ held?: boolean;
   pinned?: boolean; collapsed?: boolean; gone?: boolean; hl?: Highlight[];
   /** earlier states kept visible for comparison */ ghosts?: { props: Record<string, any>; label: string }[];
@@ -16,7 +16,7 @@ export interface Node {
 }
 export interface Relation { from: Id; to: Id; kind: string; label?: string }
 export interface Topic { id: Id; title: string; x: number; at: number }
-export interface View { focus?: { ids: Id[]; part?: string; seq: number }; asking?: string; topic: Id }
+export interface View { focus?: { ids: Id[]; part?: string; seq: number }; asking?: string; /** taken off the board while the question is open, because it answers it */ hidden?: Id[]; topic: Id }
 
 export type Op =
   | { op: 'create'; id: Id; type: string; props?: Record<string, any>; label?: string; near?: { id: Id; side?: Side }; epistemic?: Epistemic }
@@ -30,8 +30,8 @@ export type Op =
   | { op: 'play'; id: Id; from?: number; to?: number; rate?: number }
   | { op: 'pin'; id: Id; value?: boolean } | { op: 'collapse'; id: Id; value?: boolean }
   | { op: 'move'; id: Id; x?: number; y?: number; near?: { id: Id; side?: Side } }
-  | { op: 'topic'; title: string; id?: Id }
-  | { op: 'ask'; text: string } | { op: 'answered' }
+  | { op: 'topic'; title: string; id?: Id; /** give the present topic this title instead of starting another */ rename?: boolean }
+  | { op: 'ask'; text: string; hide?: Id[] } | { op: 'answered' }
   | { op: 'notice'; text: string; severity?: 'info' | 'check' | 'error' };
 
 export interface Notice { text: string; severity: 'info' | 'check' | 'error'; id?: Id; at?: number }

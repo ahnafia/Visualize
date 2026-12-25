@@ -49,3 +49,5 @@ rule('lens', /lens (?:with|of) (?:a )?focal length (?:of )?(\d+)/, (c, m) => [mk
 ```
 
 Text arrives lower-case with numbers as digits. Changing values ("double the focal length"), references, undo and comparison already work for every type through its schema; add `say: [...]` to a property for other names. Return nothing to pass the sentence on.
+
+With a planner connected, a rule keeps only sentences it accounts for in full: `leftover` in `src/lang/grammar.ts` looks for words that are in neither the pattern, the type's vocabulary, nor the drawing, and more than one sends the sentence to the planner. Do not work around this with word lists. Mark a rule `guess: true` if it reads a structure into words that do not settle it.

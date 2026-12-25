@@ -4,7 +4,8 @@ const math = create(all, { matrix: 'Array' as any });
 const FN = new Set(('abs acos acosh asin asinh atan atan2 atanh cbrt ceil cos cosh cross csc cot det diag dot erf exp expm1 factorial floor gamma hypot identity inv ' +
   'log log10 log1p log2 max mean median min mod multiply norm permutations combinations pow prod round sec sign sin sinh size sqrt square std sum tan tanh trace transpose variance ones zeros add subtract range').split(' '));
 const NODES = new Set(['ConstantNode', 'SymbolNode', 'OperatorNode', 'ParenthesisNode', 'FunctionNode', 'ArrayNode', 'AccessorNode', 'IndexNode', 'RelationalNode', 'ConditionalNode']);
-const CONST = new Set(['pi', 'e', 'tau', 'phi', 'Infinity', 'i', 'true', 'false']);
+/** tau and phi are names of quantities (a delay, a phase) in nearly every lecture, not the numbers a maths library takes them for. */
+export const CONST = new Set(['pi', 'e', 'Infinity', 'i', 'true', 'false']);
 
 export interface Expr { src: string; vars: string[]; eval(scope: Record<string, any>): any; node: MathNode }
 const cache = new Map<string, Expr>();
@@ -95,6 +96,13 @@ export function num(v: number, d = 4): string {
   if (v !== 0 && (Math.abs(v) >= 1e6 || Math.abs(v) < 1e-3)) { const [m, e] = v.toExponential(2).split('e'); return `${+m}\\times 10^{${+e}}`; }
   return String(+v.toFixed(d));
 }
+/** A number with its unit, as people write it: "12 kg", "50%", and money with its sign in front, "$1.20 per loaf". */
+export function amount(v: number, unit?: string, d = 2): string {
+  if (!unit) return fmt(v, d); /* "thousand £" is written £200 thousand */ unit = unit.trim().replace(/^(thousand|million|billion|k|m|bn)\s*([$£€¥₹])$/i, '$2 $1'); const m = unit.trim().match(/^([$£€¥₹])\s*(?=$|[^\w])(.*)$/); if (!m) return `${fmt(v, d)}${unit.trim() === '%' ? '' : ' '}${unit}`;
+  const a = Math.abs(v); const n = a >= 1e9 ? fmt(a) : Math.abs(a - Math.round(a)) < 1e-9 ? String(Math.round(a)) : a < 0.01 ? String(+a.toPrecision(2)) : a.toFixed(2); const rest = m[2].trim(); return `${v < 0 ? '−' : ''}${m[1]}${n}${rest ? (/^[/)]/.test(rest) ? '' : ' ') + rest : ''}`;
+}
+/** A number inside a sentence or a box: large ones are grouped, as people write them. */
+export const shown = (v: number): string => (Math.abs(v) >= 1e4 && Math.abs(v) < 1e12 ? (v < 0 ? '−' : '') + (+Math.abs(v).toFixed(2)).toLocaleString('en-US') : fmt(v));
 /** Short plain-text number for labels. */
 export function fmt(v: number, d = 2): string {
   if (!Number.isFinite(v)) return Number.isNaN(v) ? '–' : v > 0 ? '∞' : '-∞';
