@@ -17,7 +17,7 @@ export type Mark = Base & (
   | { t: 'path'; p: number[]; close?: boolean; fill?: Color; fo?: number; stroke?: Color; w?: number; dash?: number[]; smooth?: boolean; head?: number; tail?: number }
   | { t: 'circle'; x: number; y: number; r: number; fill?: Color; fo?: number; stroke?: Color; w?: number; shade?: boolean }
   | { t: 'rect'; x: number; y: number; w_: number; h: number; r?: number; fill?: Color; fo?: number; stroke?: Color; w?: number; dash?: number[] }
-  | { t: 'text'; x: number; y: number; s: string; size: number; color?: Color; align?: 'l' | 'c' | 'r'; weight?: number; halo?: boolean }
+  | { t: 'text'; x: number; y: number; s: string; size: number; color?: Color; align?: 'l' | 'c' | 'r'; weight?: number; halo?: boolean; /** an axis number: drawn larger when the board is small, so that it can still be read */ tick?: boolean }
   | { t: 'glyph'; x: number; y: number; sx: number; sy: number; d: string; color?: Color }
   /** projected surface: (nx+1)*(ny+1) vertices as x,y pairs; q = depth per vertex; v = 0..1 tint per vertex */
   | { t: 'mesh'; nx: number; ny: number; p: number[]; q: number[]; v: number[]; a: Color; b: Color; fo?: number }

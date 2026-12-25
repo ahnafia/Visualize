@@ -1,7 +1,20 @@
 /** Deterministic graph layouts: layered (Sugiyama), circle, radial, grid and force. */
 export interface GN { id: string; w: number; h: number } export interface GE { from: string; to: string }
 export type Pt = { x: number; y: number };
-export function layered(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: number | number[] = 90, gapNode = 34): { pos: Map<string, Pt>; bends: Map<number, Pt[]> } {
+type Laid = { pos: Map<string, Pt>; bends: Map<number, Pt[]> };
+/** Parts that are not connected to each other are laid out on their own and stacked, so that neither stretches or drifts away from the other. */
+export function layered(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: number | number[] = 90, gapNode = 34): Laid {
+  const up = new Map(ns.map(n => [n.id, n.id])); const root = (i: string): string => { while (up.get(i) !== i) i = up.get(i)!; return i; }; for (const e of es) if (up.has(e.from) && up.has(e.to)) up.set(root(e.to), root(e.from));
+  const parts = new Map<string, GN[]>(); for (const n of ns) { const r = root(n.id); (parts.get(r) ?? parts.set(r, []).get(r)!).push(n); } if (parts.size < 2 || Array.isArray(gapRank)) return connected(ns, es, dir, gapRank, gapNode);
+  const pos = new Map<string, Pt>(), bends = new Map<number, Pt[]>(); let at = 0, was = 0;
+  for (const part of parts.values()) {
+    const idx = es.map((e, i) => [e, i] as const).filter(([e]) => part.some(n => n.id === e.from)); const r = connected(part, idx.map(x => x[0]), dir, gapRank, gapNode); let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const n of part) { const p = r.pos.get(n.id)!; x0 = Math.min(x0, p.x - n.w / 2); x1 = Math.max(x1, p.x + n.w / 2); y0 = Math.min(y0, p.y - n.h / 2); y1 = Math.max(y1, p.y + n.h / 2); } for (const b of r.bends.values()) for (const p of b) { x0 = Math.min(x0, p.x - 7); x1 = Math.max(x1, p.x + 7); y0 = Math.min(y0, p.y - 7); y1 = Math.max(y1, p.y + 7); }
+    if (was) at += Math.max(was, part.length) > 1 ? gapNode + 22 : gapNode; was = part.length; const move = (p: Pt): Pt => (dir === 'right' ? { x: p.x - x0, y: p.y - y0 + at } : { x: p.x - x0 + at, y: p.y - y0 }); for (const n of part) pos.set(n.id, move(r.pos.get(n.id)!)); for (const [i, b] of r.bends) bends.set(idx[i][1], b.map(move)); at += dir === 'right' ? y1 - y0 : x1 - x0;
+  }
+  return { pos, bends };
+}
+function connected(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: number | number[], gapNode: number): Laid {
   const ids = new Map(ns.map(n => [n.id, n])); const out = new Map<string, string[]>(ns.map(n => [n.id, []])); const flip = new Set<number>(); const st = new Map<string, number>();
   es.forEach(e => out.get(e.from)?.push(e.to)); const rank = new Map<string, number>();
   const back = new Set<string>(); const dfs = (u: string) => { st.set(u, 1); for (const v of out.get(u) ?? []) { if (st.get(v) === 1) back.add(u + '>' + v); else if (!st.has(v)) dfs(v); } st.set(u, 2); }; const indeg = new Map(ns.map(n => [n.id, 0])); es.forEach(e => e.from !== e.to && indeg.set(e.to, (indeg.get(e.to) ?? 0) + 1)); for (const n of [...ns].sort((a, b) => +(indeg.get(a.id)! > 0) - +(indeg.get(b.id)! > 0))) if (!st.has(n.id)) dfs(n.id);

@@ -147,7 +147,7 @@ export class Board {
   }
   /** A cheap private copy for trying things out: shares history, never touches this board. */
   fork(): Board { const b = new Board(); (b as any).state = new Map(this.state); (b as any).log = [...this.log]; b.rev = this.rev; b.evals = new Map(this.evals); b.draws = new Map(this.draws); return b; }
-  private rollback(before: Map<string, any>) { for (const [k, v] of before) { v === undefined ? this.state.delete(k) : this.state.set(k, v); this.dirty(k); } }
+  private rollback(before: Map<string, any>) { for (const [k, v] of before) { this.dirty(k); v === undefined ? this.state.delete(k) : this.state.set(k, v); this.dirty(k); } }
   private commit(e: Entry) { this.rev = e.rev; this.log.push(e); for (const f of this.listeners) f(e); }
   private dirty(k: string) {
     this.kidsDirty = true; if (k[0] !== 'n') return; const id = k.slice(2);
@@ -265,7 +265,7 @@ export class Board {
     const e: Entry = { rev: this.rev + 1, kind, of: target.rev, at: Date.now(), by, said: target.said, ops: [], changes, notices: [], ...(target.group ? { group: target.group } : {}) };
     this.write(changes); this.commit(e); return e;
   }
-  private write(ch: Change[]) { for (const [k, , a] of ch) { a === null ? this.state.delete(k) : this.state.set(k, clone(a)); this.dirty(k); } }
+  private write(ch: Change[]) { for (const [k, , a] of ch) { this.dirty(k); /* also before: once an object is gone, nothing says which axes it was drawn on */ a === null ? this.state.delete(k) : this.state.set(k, clone(a)); this.dirty(k); } }
   applyEntry(e: Entry) {
     if (e.rev <= this.rev) return; if (e.rev !== this.rev + 1) throw new Error(`gap: have ${this.rev}, got ${e.rev}`);
     if (e.kind === 'undo') this.undone.push(e.of!); else if (e.kind === 'redo') this.undone = this.undone.filter(r => r !== e.of); else if (e.changes.length) this.overtake();

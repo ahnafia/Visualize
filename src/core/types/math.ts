@@ -59,7 +59,7 @@ defineType({
       const at = (a: number, b: number, d = 0): [number, number] => { const u = nx(a), v = ny(b), w = nz(d); const rx = u * C - v * Sn, ry = u * Sn + v * C; return [cx + rx * S, cy - (w * cp + ry * sp) * S]; };
       F = { at, dims: 3, x, y, z, plot: clip, depth: (a, b, d) => { const u = nx(a), v = ny(b); return (u * Sn + v * C) * cp - nz(d) * sp; }, carry: out.M && (v => N.matVec(out.M, v)) };
     }
-    const mk: Mark[] = []; const zb = three ? z[0] : 0; const sx = niceStep(x[1] - x[0], three ? 6 : 9), sy = niceStep(y[1] - y[0], three ? 6 : equal ? ((y[1] - y[0]) / (x[1] - x[0])) * 9 : 6);
+    const mk: Mark[] = []; const zb = three ? z[0] : 0; const sx = niceStep(x[1] - x[0], three ? 6 : 9), sy = niceStep(y[1] - y[0], three ? 6 : equal ? Math.min(((y[1] - y[0]) / (x[1] - x[0])) * 9, H / 44) : 6);
     const id = out.M; const gridc: Color = 'faint';
     if (p.grid) {
       const lines = (tag: string, o: any, T?: (v: number[]) => number[], ext = 1) => {
@@ -75,7 +75,7 @@ defineType({
     const mu = !p.grid && p.xlabel && !p.x; const tl = (v: number, st: number) => fmt(v, Math.max(0, -Math.floor(Math.log10(st) + 1e-9)));
     if (!three) {
       mk.push(M.arrow('ax', ...F.at(x[0], ax0), F.at(x[1], ax0)[0] + 10, F.at(0, ax0)[1], 'dim', 1.8, { z: 2 }), M.arrow('ay', ...F.at(ay0, y[0]), F.at(ay0, 0)[0], Y0 - 8, 'dim', 1.8, { z: 2 }));
-      if (!mu) { for (let i = Math.ceil(x[0] / sx); i * sx <= x[1] - sx * 0.2; i++) if (Math.abs(i * sx - ay0) > 1e-9) mk.push(M.text(`tx${i}`, F.at(i * sx, 0)[0], Math.min(Y0 + H + 17, F.at(0, ax0)[1] + 17), tl(i * sx, sx), 12.5, 'dim', 'c', { z: 2, halo: true })); for (let j = Math.ceil(y[0] / sy); j * sy <= y[1] - sy * 0.2; j++) if (Math.abs(j * sy - ax0) > 1e-9) mk.push(M.text(`ty${j}`, F.at(ay0, 0)[0] - 7, F.at(0, j * sy)[1] + 4, tl(j * sy, sy), 12.5, 'dim', 'r', { z: 2, halo: true })); }
+      if (!mu) { for (let i = Math.ceil(x[0] / sx); i * sx <= x[1] - sx * 0.2; i++) if (Math.abs(i * sx - ay0) > 1e-9) mk.push(M.text(`tx${i}`, F.at(i * sx, 0)[0], Math.min(Y0 + H + 17, F.at(0, ax0)[1] + 17), tl(i * sx, sx), 12.5, 'dim', 'c', { z: 2, halo: true, tick: true })); for (let j = Math.ceil(y[0] / sy); j * sy <= y[1] - sy * 0.2; j++) if (Math.abs(j * sy - ax0) > 1e-9) mk.push(M.text(`ty${j}`, F.at(ay0, 0)[0] - 7, F.at(0, j * sy)[1] + 4, tl(j * sy, sy), 12.5, 'dim', 'r', { z: 2, halo: true, tick: true })); }
       if (p.xlabel) mk.push(M.text('xl', X0 + W, Math.min(Y0 + H + 36, F.at(0, ax0)[1] + 36), p.xlabel, 14.5, 'dim', 'r', { halo: true, z: 3 })); else mk.push(...maths('xn', 'x', X0 + W + 18, F.at(0, ax0)[1] + 5, 18, 'dim').marks);
       if (p.ylabel) mk.push(M.text('yl', F.at(ay0, 0)[0] + 12, Y0 + 6, p.ylabel, 14.5, 'dim', 'l', { halo: true, z: 3 })); else mk.push(...maths('yn', 'y', F.at(ay0, 0)[0] + 12, Y0 - 1, 18, 'dim').marks);
     } else {

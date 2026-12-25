@@ -63,7 +63,9 @@ export class Stage {
     const need = this.region(ids)!; const s = this.goal.s; const all = this.topicArea(); const whole = all && this.frame(all);
     // While everything in this topic fits comfortably, show all of it; after that, keep still or go to what changed.
     if (whole && whole.s >= 0.8 && e.changes.some(c => c[0][0] === 'n' && !c[1])) { this.fly(whole); return; } if (s > 0.5 && s < 1.7 && this.visible(need, this.goal)) return;
-    const wide = this.region([...new Set([...ids, ...near])])!; const c = this.frame(wide); this.fly(c.s >= 0.62 ? c : this.frame(need));
+    const wide = this.region([...new Set([...ids, ...near])])!; const c = this.frame(wide); const all4 = this.frame(need); if (c.s >= 0.62) return this.fly(c);
+    // On a phone, several changed things may only fit when none can be read. Then go to the one the sentence was about.
+    const first = ids.length > 1 && all4.s < 0.45 ? e.ops.map(o => this.board.rootOf((o as any).id ?? '')?.id).find(i => i && ids.includes(i)) : undefined; this.fly(first ? this.frame(this.region([first])!) : all4);
   }
   private usable() { const i = this.insets; return { x: i.left, y: i.top, w: Math.max(80, this.w - i.left - i.right), h: Math.max(80, this.h - i.top - i.bottom) }; }
   private visible(r: number[], c: Cam) { const u = this.usable(); const X = (v: number) => (v - c.x) * c.s + this.w / 2, Y = (v: number) => (v - c.y) * c.s + this.h / 2; return X(r[0]) >= u.x - 6 && X(r[2]) <= u.x + u.w + 6 && Y(r[1]) >= u.y - 6 && Y(r[3]) <= u.y + u.h + 6; }
