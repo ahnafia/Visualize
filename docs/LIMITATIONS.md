@@ -22,7 +22,10 @@
 - **English only.** The grammar, number words and speech models all assume it.
 - **It hears everyone.** There is no speaker recognition: a student's loud "undo" is obeyed.
 - **A 0.7 s pause ends a phrase**, even mid-sentence. Raise `CHALK_PAUSE` if you think aloud slowly; everything then takes that much longer.
-- **"The" is guessed.** With three graphs on the board, "the graph" is the last one touched.
+- **"It" and "the graph" are understood by the planner**, from what was last drawn, changed and marked. Without a planner, "the graph" is the last one touched.
+- **Changes of mind are not always followed.** On 60 lectures written by others and run three times, 170 of 180 runs ended as they should (161 before the last rework, which may partly be chance). References and topic changes fail most.
+- **A shape without a label is only described by its kind** ("2 circles") to a screen reader.
+- **On a phone, a wide drawing may be shown in part** when it cannot be read whole.
 - Private checks cover claims it can compute: arithmetic, determinants, derivatives, sums, addresses. It does not know history, biology or law. No notice does not mean no mistake.
 - Simulations are teaching models. Molecule shapes come from electron-pair counting, reactions are balanced but not predicted, orbits ignore relativity, Raft leaves out log compaction and membership changes, networks train on toy data.
 - 3D is a painter's algorithm on a 2D canvas: surfaces, points and arrows, no meshes from files, and intersecting surfaces can overlap wrongly.

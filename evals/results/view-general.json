@@ -1,0 +1,68 @@
+{
+ "at": "2026-12-26T00:29:42.007Z",
+ "lectures": 20,
+ "dev": {
+  "all": {
+   "views": 282,
+   "good": 100,
+   "by": {
+    "large": 7
+   },
+   "moves": 0.57,
+   "restless": 0,
+   "needless": 1
+  },
+  "seats": {
+   "reduced": {
+    "views": 47,
+    "good": 100,
+    "by": {},
+    "moves": 0.55,
+    "restless": 0,
+    "needless": 0
+   },
+   "phone-wide": {
+    "views": 47,
+    "good": 100,
+    "by": {},
+    "moves": 0.64,
+    "restless": 0,
+    "needless": 1
+   },
+   "student": {
+    "views": 47,
+    "good": 100,
+    "by": {},
+    "moves": 0.53,
+    "restless": 0,
+    "needless": 0
+   },
+   "instructor": {
+    "views": 47,
+    "good": 100,
+    "by": {},
+    "moves": 0.53,
+    "restless": 0,
+    "needless": 0
+   },
+   "phone": {
+    "views": 47,
+    "good": 100,
+    "by": {
+     "large": 7
+    },
+    "moves": 0.62,
+    "restless": 0,
+    "needless": 0
+   },
+   "projector": {
+    "views": 47,
+    "good": 100,
+    "by": {},
+    "moves": 0.53,
+    "restless": 0,
+    "needless": 0
+   }
+  }
+ }
+}

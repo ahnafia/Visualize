@@ -4,6 +4,7 @@ import type { Op } from '../core/ir.ts';
 import { describe as describeField } from '../core/schema.ts';
 import { allTypes } from '../core/types.ts';
 import { fmt } from '../core/expr.ts';
+import { history, pointing } from './context.ts';
 
 export interface Usage { model?: string; input: number; output: number; cacheRead: number; cacheWrite: number; usd: number }
 export interface ModelRequest { system: string; prompt: string; tier: 'plan' | 'quick'; signal: AbortSignal; onText: (delta: string) => void }
@@ -20,10 +21,10 @@ Write one JSON object per line and nothing else: no prose, no code fences, no ar
 {"op":"update","id":"net","props":{only the properties that change},"compare":true}   compare keeps the previous state visible beside or behind the new one, on types marked [compare]
 {"op":"transform","id":"x","type":"other_type","props":{...}}   the same idea in a different representation
 {"op":"branch","from":"net","id":"net_b","props":{changes},"label":"..."}   a parallel version beside the original, for side-by-side alternatives
-{"op":"delete","id":"x"}  {"op":"restore","id":"x"}  {"op":"revert","id":"x","props":["name"]}
+{"op":"delete","id":"x","asked":"rub out the old one"}  {"op":"restore","id":"x"}  {"op":"revert","id":"x","props":["name"]}
 {"op":"relate","from":"a","to":"b","kind":"causes","label":"..."}   a connector between two objects
-{"op":"highlight","id":"x","part":"optional","only":true}  {"op":"unhighlight"}   only when the instructor points at something or asks for a mark. Never to hint at a consequence they have not stated
-{"op":"focus","ids":["x"],"part":"optional"}   move the camera. Only when the instructor sends the eyes of the class somewhere ("look at", "back to", "zoom in on"). New drawings are brought into view by themselves; add "part" only for "zoom in"
+{"op":"highlight","id":"x","part":"optional","only":true,"asked":"this one here"}  {"op":"unhighlight"}   only when the instructor points at something or asks for a mark. Never to hint at a consequence they have not stated
+{"op":"focus","ids":["x"],"part":"optional","asked":"look at the first"}   move the camera. Only when the instructor sends the eyes of the class somewhere ("look at", "back to", "zoom in on"). New drawings are brought into view by themselves; add "part" only for "zoom in"
 {"op":"play","id":"x"}  {"op":"collapse","id":"x"}  {"op":"pin","id":"x"}  {"op":"move","id":"x","near":{"id":"y","side":"right"}}
 {"op":"topic","title":"..."}   start a fresh area when the subject really changes. Write it before the drawings that belong to it. {"op":"topic","title":"...","rename":true} corrects the present heading, when a change has made it untrue
 {"op":"ask","text":"...","hide":["id"]}   the instructor put a question to the class. Show it and do NOT draw or reveal the answer. If a drawing already on the board gives the answer away, name it in "hide"; it comes back by itself. Hide only the mark or result that says the answer, not the drawing the class needs to work it out. Never delete it.
@@ -63,7 +64,11 @@ Write one JSON object per line and nothing else: no prose, no code fences, no ar
 - Dates finer than a year: "at" as a decimal year and "when" as it was said ("14 July 1789").
 - Put related objects on one "axes". Use "near" to place a new object beside the one it explains. The screen is wide and short: working and tables go to the right of a picture; "below" is for drawings that share its horizontal scale. Use formulas ("=A.det", "=2*r") so that dependent values stay live.
 - Teach. One idea at a time; show the least that makes the point; add detail when the instructor reaches it. Reveal structure in the order it is explained. No decoration. Labels are a few words. Do not transcribe speech onto the board; write text only for a definition, a key claim, or a quotation. For literature, philosophy and history, show the structure of the argument, the relationships, or the sequence, not a paraphrase.
-- Speech recognition makes mistakes. Read through them (for example "real you" is ReLU). The latest correction wins: "three, no, four" means four. "It", "that" and "this" usually mean the most recently changed object.
+- Speech recognition makes mistakes. Read through them (for example "real you" is ReLU). The latest correction wins: "three, no, four" means four. 
+- "It", "that one", "the other one", "the former", "the first one": work out what is meant before you write. Look at what is marked, at "Last talked about" and at "Last changes", in that order; the sentence before counts more than what is nearest on the board. "The other one" is the one of the pair that was not just changed. "As it was", "back to", "put those back" mean the old values listed in "Last changes": restore exactly those and leave later changes to other things alone. A change that was taken back does not count.
+- If two readings are equally likely, do nothing that loses something: take the reading that can be undone with one word, or change nothing and say in a notice what was unclear. A remark that something is not good is not an order to remove it.
+- "asked" quotes, word for word, what the instructor said that asks for this. Without such words nothing is deleted, marked or moved to: the line is refused. An update that sends a whole list with fewer entries needs it too; a patch (set_..., remove_...) does not.
+- A correction changes the object that is there, by update, and it keeps its id and place. Never delete a drawing and create it again.
 - Quantities the instructor may revise are entered once: as a value object or a param, with formulas, labels and drawings that refer to it ("=...", {name}), so that one small update changes them all together. Send changes as small patches (params, set_items, set_nodes), the ones the class is looking at first.
 - When a fact changes, everything that follows from it changes in the same answer: results, labels, working carried through to its final value, the box that states the conclusion. An update keeps the labels and marked values the drawing had, with their new values. A what-if copy must show the changed fact and its consequences, not a loose note beside the old picture. Consequences that are calculated follow at once; a conclusion that is a judgement (what fails, who wins, what it proves, which case applies) is the instructor's to state: draw the changed fact, stop there, and add the conclusion when they say it, for they may be about to ask the class.
 - An example is added beside the general case it illustrates; it never overwrites it.
@@ -94,9 +99,11 @@ export function digest(b: Board, heard = ''): string {
   const line = (n: any, full: boolean) => { const e = b.evaluate(n.id); const flags = [n.collapsed && 'shrunk', n.pinned && 'pinned', n.epistemic === 'assumed' && 'assumed', n.ghosts?.length && 'shows previous state', n.hl?.length && 'highlighted'].filter(Boolean); const d = b.hostOf(n) ? undefined : b.drawing(n.id); const o = e?.out && ['value', 'slope', 'x', 'y', 'det', 'prob', 'leader', 'loss'].filter(k => typeof e.out[k] === 'number' || typeof e.out[k] === 'string').map(k => `${k}=${typeof e.out[k] === 'number' ? fmt(e.out[k]) : e.out[k]}`).join(' '); return `- ${n.id} [${n.type}]${n.pos ? ` @${Math.round(n.pos.x)},${Math.round(n.pos.y)}` : ''}${n.label ? ` "${n.label}"` : ''}${flags.length ? ` (${flags.join(', ')})` : ''} ${full ? clip(n.props) : ''}${o ? ` → ${o}` : ''}${full && d?.alt ? ` | ${d.alt.slice(0, 160)}` : ''}${full && d?.parts && Object.keys(d.parts).length < 14 ? ` | parts: ${Object.keys(d.parts).join(' ')}` : ''}`; };
   for (const n of roots) { const full = near(n.id) || !!n.pinned || named(n); out.push(line(n, full)); for (const k of b.childrenOf(n.id)) out.push('  ' + line(k, full)); }
   const gone: string[] = []; for (const [k, v] of b.state) if (k[0] === 'n' && v.gone) gone.push(`${v.id} [${v.type}]`); const rel = b.relations().slice(-20).map(r => `${r.from} -${r.label ?? r.kind}-> ${r.to}`);
-  return `Topic: ${b.topics().find(t => t.id === top)?.title || '(untitled)'}\n${out.slice(-70).join('\n') || '(empty)'}${rel.length ? `\nConnections: ${rel.join('; ')}` : ''}${gone.length ? `\nRemoved, can be restored: ${gone.slice(-15).join(', ')}` : ''}${b.view.asking ? `\nA question is open to the class: "${b.view.asking}"` : ''}${b.view.focus ? `\nCamera is on: ${b.view.focus.ids.join(', ')}${b.view.focus.part ? ` part ${b.view.focus.part}` : ''}` : ''}`;
+  return `Topic: ${b.topics().find(t => t.id === top)?.title || '(untitled)'}\n${out.slice(-70).join('\n') || '(empty)'}${rel.length ? `\nConnections: ${rel.join('; ')}` : ''}${gone.length ? `\nRemoved, can be restored: ${gone.slice(-15).join(', ')}` : ''}${b.view.asking ? `\nA question is open to the class: "${b.view.asking}"` : ''}${b.view.focus ? `\nCamera is on: ${b.view.focus.ids.join(', ')}${b.view.focus.part ? ` part ${b.view.focus.part}` : ''}` : ''}${recent(b)}`;
 }
-export interface Heard { text: string; /** already carried out by the fast interpreter */ done?: string }
+/** What was talked about last and what has changed, old values included: this is what "that one" and "as it was" refer to. */
+const recent = (b: Board): string => { const p = pointing(b), h = history(b); return `${p ? `\n${p}` : ''}${h.length ? `\nLast changes, newest first:\n${h.map(x => `* ${x}`).join('\n')}` : ''}`; };
+export interface Heard { /** the open question this is to answer */ reveal?: string; text: string; /** already carried out by the fast interpreter */ done?: string }
 export const ask = (b: Board, before: string[], now: Heard[]): string => `Board:\n${digest(b, now.map(h => h.text).join(' '))}\n\n${before.length ? `Earlier: ${before.slice(-8).join(' ')}\n\n` : ''}The instructor just said${now.length > 1 ? ' (oldest first)' : ''}:\n${now.map(h => `"${h.text}"${h.done ? `  [already drawn: ${h.done}; do only what is missing]` : ''}`).join('\n')}\n\nOperations:`;
 
 const OPS = new Set(['create', 'update', 'transform', 'delete', 'restore', 'revert', 'branch', 'relate', 'unrelate', 'highlight', 'unhighlight', 'focus', 'play', 'pin', 'collapse', 'move', 'topic', 'ask', 'answered', 'notice', 'control']);
@@ -109,6 +116,12 @@ export class Lines {
     const out: Op[] = []; let i = 0, depth = 0, start = -1, str = false, esc = false, cut = 0;
     for (; i < this.buf.length; i++) { const c = this.buf[i]; if (start < 0) { if (c === '{') { start = i; depth = 1; str = false; } continue; } if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; } if (c === '"') str = true; else if (c === '{' || c === '[') depth++; else if (c === '}' || c === ']') { if (--depth === 0) { const t = this.buf.slice(start, i + 1); start = -1; cut = i + 1; const o = this.parse(t); if (o) out.push(o); } } }
     this.buf = this.buf.slice(start < 0 ? Math.max(cut, 0) : start); if (start < 0) this.buf = ''; if (last && this.buf.trim()) { this.bad.push(this.buf.slice(0, 200)); this.buf = ''; } return out;
+  }
+  /** The drawing that is just being written, as far as it is complete: its first parts can be shown while the rest is on the way. Any type, any list. */
+  sketch(least = 2): { op: Op; parts: number } | undefined {
+    const b = this.buf, open: string[] = []; let str = false, esc = false, cut = 0, parts = 0; const at = b.indexOf('{'); if (at < 0) return;
+    for (let i = at; i < b.length; i++) { const c = b[i]; if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; } if (c === '"') str = true; else if (c === '{' || c === '[') open.push(c); else if (c === '}' || c === ']') { open.pop(); /* an entry of a list that is a property of the object */ if (open.join('') === '{{[') { cut = i + 1; parts++; } } }
+    if (parts < least) return; const bad = this.bad.length; const op = this.parse(b.slice(at, cut) + ']}}'); this.bad.length = bad; return op?.op === 'create' ? { op, parts } : undefined;
   }
   private parse(t: string): Op | undefined { let o: any; try { o = JSON.parse(t); } catch { try { o = JSON.parse(t.replace(/\\(?!["\\/bfnrtu])/g, '\\\\').replace(/,\s*([}\]])/g, '$1')); } catch { this.bad.push(t.slice(0, 200)); return; } } if (o.op === 'none') return; if (!OPS.has(o.op)) { this.bad.push(t.slice(0, 200)); return; } return o; }
 }

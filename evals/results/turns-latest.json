@@ -1,0 +1,805 @@
+{
+ "at": "2026-12-25T06:12:18.376Z",
+ "planner": null,
+ "runs": 1,
+ "turns-dev": {
+  "set": "turns-dev",
+  "rate": 12.1,
+  "passed": 4,
+  "played": 33,
+  "always": 4,
+  "never": 29,
+  "cases": 33,
+  "kinds": {
+   "correction": "1/8",
+   "reference": "0/7",
+   "undo": "0/3",
+   "scratch": "1/2",
+   "back": "0/3",
+   "topic": "1/2",
+   "number": "0/5",
+   "pause": "1/1",
+   "question": "0/2"
+  },
+  "drawings": 9,
+  "clean": 9,
+  "errors": 0,
+  "first": {
+   "instant": {
+    "n": 21,
+    "p50": 5,
+    "p95": 55
+   },
+   "planned": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   },
+   "all": {
+    "p50": 5,
+    "p95": 55
+   }
+  },
+  "list": [
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a chord named by its kind",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "C E G B flat": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a date put right",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "old date gone": 1,
+     "the mistake is not an event": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a step removed, with what follows",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "casting gone": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "renamed",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "new name": 1,
+     "others kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a step put in between",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "in order": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "who does it",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "bladder shown": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "taken back inside the sentence",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "two things at once",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "new values": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "swap those",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "swapped": 1,
+     "was the other way": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "swap two by name",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "new order": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "another key",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "B flat": 1,
+     "no F sharp left": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "make it blue",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "blue": 1,
+     "sides kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "the first one",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "one left": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "highlight moved",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "nucleus marked": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "another unit",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "212": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "undo",
+    "name": "in other words",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "one curve": 1,
+     "sine": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "undo",
+    "name": "and back again",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "back": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "undo",
+    "name": "a planned change",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "it had changed": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "scratch",
+    "name": "the last remark",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "scratch",
+    "name": "a whole topic",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "glaciers kept": 1,
+     "heading gone": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "back",
+    "name": "to a topic",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "at the volcano": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "back",
+    "name": "to a value",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "2 again": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "back",
+    "name": "to a look",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "a chart": 1,
+     "numbers kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "topic",
+    "name": "a new subject",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "two topics": 1,
+     "the first is kept": 1,
+     "at the second": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "topic",
+    "name": "an aside is not one",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "a total follows",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "new total": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "what is left",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "8 left": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "one bar",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "14": 1,
+     "others kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "in a table",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "8.94": 1,
+     "others kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "a what-if",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "new area": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "pause",
+    "name": "an aside while paused",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "question",
+    "name": "held, then answered",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "question closed": 1,
+     "answer shown": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "question",
+    "name": "revealed",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "3 metres": 1,
+     "something changed": 1
+    },
+    "faults": {}
+   }
+  ]
+ },
+ "turns-heldout": {
+  "set": "turns-heldout",
+  "rate": 9.7,
+  "passed": 3,
+  "played": 31,
+  "always": 3,
+  "never": 28,
+  "cases": 31,
+  "kinds": {
+   "correction": "0/8",
+   "reference": "1/8",
+   "undo": "0/3",
+   "scratch": "1/2",
+   "back": "0/2",
+   "topic": "1/2",
+   "number": "0/4",
+   "pause": "0/1",
+   "question": "0/1"
+  },
+  "drawings": 9,
+  "clean": 9,
+  "errors": 0,
+  "first": {
+   "instant": {
+    "n": 19,
+    "p50": 3,
+    "p95": 43
+   },
+   "planned": {
+    "n": 0,
+    "p50": null,
+    "p95": null
+   },
+   "all": {
+    "p50": 3,
+    "p95": 43
+   }
+  },
+  "list": [
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "minor seventh",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "D F A C": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "bridge",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "old gone": 1,
+     "end kept": 1,
+     "only the date": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "the pass",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "direct": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "the sub-editor",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "lawyer": 1,
+     "others kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "tea",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "order": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "bile",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "liver": 1,
+     "stores": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "within one breath",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "one drawing": 1,
+     "hexagon": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "correction",
+    "name": "recipe",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "new values": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "trade places",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "traded": 1,
+     "was the other way": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "flip two",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "flipped": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "same chord elsewhere",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "E flat": 1,
+     "no F sharp": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "the circle",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "yellow": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "by place",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "effect stays": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "mark moved",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "judiciary": 1,
+     "executive not": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "miles",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "miles": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "reference",
+    "name": "the tangent",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "undo",
+    "name": "lose that",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "not red": 1,
+     "bars kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "undo",
+    "name": "twice",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "back to the first": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "undo",
+    "name": "changed my mind",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "back": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "scratch",
+    "name": "strike it",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "scratch",
+    "name": "bread",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "cheese kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "back",
+    "name": "the bowline",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "at the bowline": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "back",
+    "name": "the mass",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "2 again": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "topic",
+    "name": "to chess",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "two topics": 1,
+     "tides kept": 1,
+     "queen shown": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "topic",
+    "name": "asides",
+    "pass": 1,
+    "runs": 1,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "number",
+    "name": "the floor",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "30": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "number",
+    "name": "pay",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "108": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "number",
+    "name": "add a bar",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "all four": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "number",
+    "name": "table",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "720": 1,
+     "old gone": 1,
+     "others kept": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "pause",
+    "name": "on hold",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "awake again": 1
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-heldout",
+    "kind": "question",
+    "name": "the bucket",
+    "pass": 0,
+    "runs": 1,
+    "bad": {
+     "closed": 1,
+     "answer shown": 1
+    },
+    "faults": {}
+   }
+  ]
+ }
+}

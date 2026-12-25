@@ -1,9 +1,26 @@
-/** npm run eval [-- --model] [-- --only=dev|heldout]. Deterministic checks only; writes evals/results/latest.json. */
-import { mkdirSync, writeFileSync } from 'node:fs';
+/**
+ * npm run eval [-- --model] [-- --only=dev|heldout|turns|turns-dev|turns-heldout|turns-fresh]. Deterministic checks only; writes evals/results/latest.json.
+ * The "turns" sets are lectures that change their mind. They are run several times (--runs=3) and report a pass rate; --tag=name keeps the result as
+ * evals/results/turns-name.json, --logs=folder keeps the boards for evals/view.ts. Held-out cases are reported as totals only, unless --show is given.
+ */
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { loadEnv } from '../src/server/env.ts';
 import { NO_MODEL, planner } from '../src/server/provider.ts';
+import { runTurns } from './turns.ts'; import { TURNS } from './turns-dev.ts'; import { TURNS_HELDOUT } from './turns-heldout.ts';
 import { DEV } from './dev.ts'; import { HELDOUT } from './heldout.ts'; import { flaws, play, WEIGHT, type Case, type Dim } from './lib.ts';
 loadEnv(); const arg = (k: string) => process.argv.find(a => a.startsWith(`--${k}`)); const wantModel = !!arg('model'); const model = wantModel ? planner() : undefined; if (wantModel && !model) { console.error(NO_MODEL); process.exit(1); } const only = arg('only')?.split('=')[1];
+if (!only || only.startsWith('turns')) {
+  const runs = +(arg('runs')?.split('=')[1] ?? (model ? 3 : 1)), workers = +(arg('workers')?.split('=')[1] ?? (model ? 5 : 1)), logs = arg('logs')?.split('=')[1], tag = arg('tag')?.split('=')[1] ?? 'latest', show = !!arg('show'); if (logs) mkdirSync(logs, { recursive: true }); const out: any = { at: new Date().toISOString(), planner: model?.name ?? null, runs };
+  const pick = arg('case')?.split('=')[1];
+  /* written by others, on other subjects, and never read by whoever changes the code */ const fresh: typeof TURNS = []; for (const f of ['a', 'b']) if (existsSync(`evals/turns-fresh-${f}.ts`)) { const m = await import(`./turns-fresh-${f}.ts`); fresh.push(...(Object.values(m).find(Array.isArray) as typeof TURNS)); }
+  for (const [set, all] of [['turns-dev', TURNS], ['turns-heldout', TURNS_HELDOUT], ['turns-fresh', fresh]] as const) {
+    if (only && only !== 'turns' && only !== set) continue; const cases = all.filter(k => !pick || k.name.includes(pick)); if (!cases.length) continue; let n = 0; const r = await runTurns(set, cases, { model: wantModel ? planner : undefined, runs, workers, keep: logs ? (name, k, p) => writeFileSync(`${logs}/${name.replace(/[^a-z0-9]+/gi, '-')}.${k}.json`, JSON.stringify({ log: p.log, marks: p.marks })) : undefined, tick: () => { if (process.stderr.isTTY) process.stderr.write(`\r${set} ${++n}/${cases.length * runs} `); } });
+    const open = set === 'turns-dev' || show; console.log(`\n${set}  ${r.passed}/${r.played} passed (${r.rate} %), ${r.always}/${r.cases} cases every time, ${r.never} never${model ? '' : '  (no planner)'}${r.errors ? `, ${r.errors} runs with a planner error` : ''}`); console.log(`  ${Object.entries(r.kinds).map(([k, v]) => `${k} ${v}`).join('  ')}`); console.log(`  drawings without a legibility fault: ${r.clean}/${r.drawings}`); console.log(`  first change, ms: rules p50 ${r.first.instant.p50} (n=${r.first.instant.n}); planner p50 ${r.first.planned.p50}, p95 ${r.first.planned.p95} (n=${r.first.planned.n}); all p50 ${r.first.all.p50}, p95 ${r.first.all.p95}`);
+    if (open) for (const s of r.list.filter(s => s.pass < s.runs || Object.keys(s.faults).length)) console.log(`  ${s.pass}/${s.runs} ${s.kind}: ${s.name}${Object.keys(s.bad).length ? `  ✗ ${Object.entries(s.bad).map(([k, v]) => `${k} ×${v}`).join(', ')}` : ''}${Object.keys(s.faults).length ? `  [${Object.keys(s.faults).slice(0, 3).join(' | ')}]` : ''}`);
+    out[set] = open ? r : { ...r, list: undefined };
+  }
+  mkdirSync('evals/results', { recursive: true }); writeFileSync(`evals/results/turns-${tag}.json`, JSON.stringify(out, null, 1)); if (only) process.exit(0);
+}
 const sets: [string, Case[]][] = [['dev', DEV], ['heldout', HELDOUT]]; const all: { set: string; dim: Dim; name: string; pass: boolean; needsModel: boolean; why?: string; ms: number; first?: number }[] = []; const lat: number[] = [], firsts: number[] = [];
 for (const [set, cases] of sets) { if (only && only !== set) continue; const q = [...cases]; await Promise.all(Array.from({ length: model ? 4 : 1 }, async () => { for (let k; (k = q.shift());) { let pass = false, why: string | undefined, ms = 0, first; try { const r = await play(k.say, model); r.flaws = flaws(r.b); ms = Math.max(...r.ms); if (!model) lat.push(...r.ms); firsts.push(...r.first); first = r.first[0]; pass = !!k.ok(r); if (!pass) why = r.flaws.slice(0, 2).join('; ') || r.b.nodes().map(n => n.type).join(',') || 'nothing drawn'; all.push({ set, dim: 'reliability', name: `${k.name}: sound drawing`, pass: !r.flaws.some(f => /finite|overlaps|empty/.test(f)), needsModel: false, ms: 0 }); } catch (e: any) { why = e.message; } all.push({ set, dim: k.dim, name: k.name, pass, needsModel: !!k.needsModel, why, ms, first }); } })); }
 const pct = (a: number[], p: number) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : NaN; };

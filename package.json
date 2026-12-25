@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "eval": "tsx evals/run.ts",
+    "eval:view": "tsx evals/view.ts",
     "bench": "tsx bench/run.ts"
   },
   "dependencies": {

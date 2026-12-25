@@ -66,7 +66,7 @@ Built in: linear algebra, calculus and 3D surfaces, probability, neural networks
 | Free-form speech through a signed-in Claude Code | Run on scripted lectures: usually 1 to 3 s to the first drawing, detailed figures up to 12 s |
 | **Free-form speech with an Anthropic or Luminal key** | **Never run: there was no key during development** |
 
-Details: `bench/results.json`, `evals/results/`. Read [LIMITATIONS](docs/LIMITATIONS.md) before relying on it.
+Details: `bench/results.json`, `evals/results/`. Read [LIMITATIONS](docs/LIMITATIONS.md) and [PROBLEMS](docs/PROBLEMS.md) before relying on it.
 
 ## Develop
 

@@ -13,7 +13,7 @@ const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js
 export async function start(o: Settings = {}) {
   const E = process.env; const say = (...a: any[]) => { if (!o.quiet) console.log(...a); }; const here = fileURLToPath(new URL('.', import.meta.url)); const bundled = !import.meta.url.endsWith('.ts'); const root = resolve(here, bundled ? '../..' : '../..');
   const model = o.model === null ? undefined : o.model ?? planner(); const dir = resolve(root, o.models ?? E.CHALK_MODELS ?? 'models');
-  const deps: import('./rooms.ts').Deps = { dir: resolve(root, o.data ?? E.CHALK_DATA ?? 'data'), model, predict: E.CHALK_PREDICT !== 'off' }; const rooms = new Rooms(deps);
+  const deps: import('./rooms.ts').Deps = { dir: resolve(root, o.data ?? E.CHALK_DATA ?? 'data'), model, predict: E.CHALK_PREDICT === 'on' }; const rooms = new Rooms(deps);
   // The models take several seconds to load; the board is usable meanwhile.
   const hearing = o.asr === false || E.CHALK_ASR === 'off' ? Promise.resolve(undefined) : startAsr(dir, new URL(bundled ? './asr-worker.mjs' : './asr-worker.ts', import.meta.url), E.CHALK_PAUSE ? +E.CHALK_PAUSE : undefined).catch((e: any) => { console.error('Speech recognition could not start:', e.message); return undefined; });
   void hearing.then(a => { deps.asr = a; rooms.refresh(); say(`  speech   ${a ? 'ready: ' + a.models.join(' + ') : 'browser only (run npm run models for on-device recognition)'}`); }); const days = +(E.CHALK_RETENTION_DAYS ?? 0); rooms.sweep(days); const timer = setInterval(() => rooms.sweep(days), 600e3); timer.unref();

@@ -1,3 +1,4 @@
+import { niceStep } from './marks.ts';
 import type { Change, Entry, Id, Node, Notice, Op, Relation, Side, Topic, TxMeta, View } from './ir.ts';
 import { typeOf, allTypes, type Dep, type DrawCtx, type Kid, type Computed } from './types.ts';
 import { checkProps, isFormula, withDefaults } from './schema.ts';
@@ -136,6 +137,7 @@ export class Board {
     const set = (k: string, v: any) => { if (!before.has(k)) before.set(k, this.state.get(k)); v === undefined ? this.state.delete(k) : this.state.set(k, v); this.dirty(k); };
     const now = meta.at ?? Date.now(); const rev = this.rev + 1; const touched = new Set<Id>(); const fresh: Id[] = [];
     if (!this.topics().length && ops.some(o => o.op === 'create') && ops[0]?.op !== 'topic') { set('t:t1', { id: 't1', title: '', x: 0, at: 0 }); set('view', { ...this.view, topic: 't1' }); }
+    const fitted = this.spans();
     for (const op of ops) {
       const mark = new Map(before); const snap = new Map<string, any>(); const nt = notices.length;
       const put = (k: string, v: any) => { if (!snap.has(k)) snap.set(k, this.state.get(k)); set(k, v); };
@@ -149,6 +151,7 @@ export class Board {
     if (strict && rejected.length) { this.rollback(before); return { rejected }; }
     // The lecture is where its last change was: what is said next belongs there, and so does the view.
     if (!ops.some(o => o.op === 'topic' || o.op === 'focus') && touched.size) { const at = new Set([...touched].map(i => this.node(i) && this.rootOf(i)?.topic).filter(Boolean) as string[]); if (at.size === 1 && !at.has(this.view.topic) && ops.some(o => /^(?:create|update|transform|branch|restore)$/.test(o.op))) set('view', { ...this.view, topic: [...at][0] }); }
+    this.refit(fitted, set, touched);
     this.layout(set, touched, fresh);
     const affected = new Set(touched); for (const t of touched) for (const d of this.dependents(t)) affected.add(d);
     for (const id of affected) { const n = this.node(id); if (n) for (const i of this.evaluate(id)?.issues ?? []) notices.push(i); }
@@ -255,6 +258,16 @@ export class Board {
       case 'notice': x.notices.push({ text: op.text.slice(0, 400), severity: op.severity ?? 'info' }); return;
       default: throw new OpError(`unknown operation "${(op as any).op}"`);
     }
+  }
+  /** How high and low everything reaches that stands on axes with a fixed range, if it is all inside that range. */
+  private spans(only?: Map<Id, Map<Id, [number, number]>>): Map<Id, Map<Id, [number, number]>> {
+    const o = new Map<Id, Map<Id, [number, number]>>(); for (const n of only ? [...only.keys()].map(i => this.node(i)).filter((x): x is Node => !!x) : this.roots()) { const y = n.props.y; if (n.type !== 'axes' || n.props.dims === 3 || !Array.isArray(y) || !y.every(v => typeof v === 'number')) continue; const x = (this.evaluate(n.id)?.p.x ?? [-5, 5]) as [number, number]; const m = new Map<Id, [number, number]>();
+      for (const k of this.childrenOf(n.id)) { let v: number[] = []; try { v = (this.evaluate(k.id)?.out?.ys?.(x) ?? []).filter(Number.isFinite).sort((a: number, b: number) => a - b); } catch { /* it has no height to speak of */ } if (!v.length) continue; const at = (q: number) => v[Math.round((v.length - 1) * q)]; const a = at(0.02), z = at(0.98); /* a curve that runs off to infinity is judged by its body */ const all = v[v.length - 1] - v[0] <= 3 * (z - a) || v.length < 50; const lo = all ? v[0] : a, hi = all ? v[v.length - 1] : z, tol = (y[1] - y[0]) * 1e-6; if (only ? only.get(n.id)!.has(k.id) : lo >= y[0] - tol && hi <= y[1] + tol) m.set(k.id, [lo, hi]); } o.set(n.id, m); }
+    return o;
+  }
+  /** A range that was chosen to hold a curve goes on holding it when the curve changes, whoever or whatever changed it. A range given in the same step stands. */
+  private refit(was: Map<Id, Map<Id, [number, number]>>, set: (k: string, v: any) => void, touched: Set<Id>) {
+    if (!touched.size || !was.size) return; for (const [id, m] of this.spans(was)) { if (touched.has(id) || !m.size) continue; const n = this.node(id)!, [a, z] = n.props.y as [number, number]; const lo = Math.min(...[...m.values()].map(v => v[0])), hi = Math.max(...[...m.values()].map(v => v[1])), tol = (z - a) * 1e-6; if (lo >= a - tol && hi <= z + tol) continue; const st = niceStep(Math.max(z, hi) - Math.min(a, lo), 6); set('n:' + id, { ...n, props: { ...n.props, y: [lo < a - tol ? Math.floor(lo / st) * st : a, hi > z + tol ? Math.ceil(hi / st) * st : z] } }); touched.add(id); }
   }
   private layout(set: (k: string, v: any) => void, touched: Set<Id>, fresh: Id[]) {
     const pos = (id: Id, p: { x: number; y: number }) => { const n = this.node(id)!; if (n.pos?.x !== p.x || n.pos?.y !== p.y) this.setQuiet(set, id, { ...n, pos: p }); };

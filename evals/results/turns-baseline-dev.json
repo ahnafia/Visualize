@@ -1,0 +1,511 @@
+{
+ "at": "2026-12-25T06:19:25.206Z",
+ "planner": "claude-opus-5-6 through Claude Code",
+ "runs": 3,
+ "turns-dev": {
+  "set": "turns-dev",
+  "rate": 94,
+  "passed": 141,
+  "played": 150,
+  "always": 47,
+  "never": 3,
+  "cases": 50,
+  "kinds": {
+   "correction": "24/24",
+   "reference": "21/21",
+   "undo": "6/9",
+   "scratch": "6/6",
+   "back": "9/9",
+   "topic": "6/6",
+   "number": "15/15",
+   "pause": "3/3",
+   "question": "6/6",
+   "long": "33/39",
+   "fast": "12/12"
+  },
+  "drawings": 198,
+  "clean": 195,
+  "errors": 0,
+  "first": {
+   "instant": {
+    "n": 66,
+    "p50": 4,
+    "p95": 37
+   },
+   "planned": {
+    "n": 381,
+    "p50": 2090,
+    "p95": 6232
+   },
+   "all": {
+    "p50": 1735,
+    "p95": 6100
+   }
+  },
+  "list": [
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a chord named by its kind",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a date put right",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a step removed, with what follows",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "renamed",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "a step put in between",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "who does it",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "taken back inside the sentence",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "correction",
+    "name": "two things at once",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "swap those",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "swap two by name",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "another key",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "make it blue",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "the first one",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "highlight moved",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "reference",
+    "name": "another unit",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "undo",
+    "name": "in other words",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "undo",
+    "name": "and back again",
+    "pass": 0,
+    "runs": 3,
+    "bad": {
+     "back": 3
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "undo",
+    "name": "a planned change",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "scratch",
+    "name": "the last remark",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "scratch",
+    "name": "a whole topic",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "back",
+    "name": "to a topic",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {
+     "crossed: a line (plate_a) runs through \"Plate A\"": 1,
+     "crossed: a line (plate_b) runs through \"Plate B\"": 1
+    }
+   },
+   {
+    "set": "turns-dev",
+    "kind": "back",
+    "name": "to a value",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {
+     "crossed: a line (aax) runs through \"before\"": 1
+    }
+   },
+   {
+    "set": "turns-dev",
+    "kind": "back",
+    "name": "to a look",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "topic",
+    "name": "a new subject",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "topic",
+    "name": "an aside is not one",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "a total follows",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "what is left",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "one bar",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "in a table",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "number",
+    "name": "a what-if",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "pause",
+    "name": "an aside while paused",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {
+     "crossed: a line (blood) runs through \"O₂\"": 1
+    }
+   },
+   {
+    "set": "turns-dev",
+    "kind": "question",
+    "name": "held, then answered",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "question",
+    "name": "revealed",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "a stage",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "a trip",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "two cycles",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "a company",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "goals",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "a chord on the move",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "two lines",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "an emergency call",
+    "pass": 0,
+    "runs": 3,
+    "bad": {
+     "by the ambulance": 3
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "a ladder",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "hot drinks",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "three instruments",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "thinking aloud",
+    "pass": 0,
+    "runs": 3,
+    "bad": {
+     "three examples": 3
+    },
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "long",
+    "name": "a garden",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "fast",
+    "name": "blood",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "fast",
+    "name": "fruit",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "fast",
+    "name": "castle",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   },
+   {
+    "set": "turns-dev",
+    "kind": "fast",
+    "name": "undo while it draws",
+    "pass": 3,
+    "runs": 3,
+    "bad": {},
+    "faults": {}
+   }
+  ]
+ }
+}

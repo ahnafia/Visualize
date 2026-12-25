@@ -42,7 +42,7 @@ Put it in a file in `src/core/types/` and import that from `src/core/index.ts`.
 
 ## 2. Phrases (optional)
 
-A rule in `src/lang/subjects.ts` makes a phrasing instant and free:
+A rule in `src/lang/subjects.ts` makes a phrasing work without a planner, and, if marked `direct`, instant and free with one:
 
 ```ts
 rule('lens', /lens (?:with|of) (?:a )?focal length (?:of )?(\d+)/, (c, m) => [mk(c.id('lens'), 'lens', { f: +m[1], object: 3 * +m[1] })]);
@@ -50,4 +50,4 @@ rule('lens', /lens (?:with|of) (?:a )?focal length (?:of )?(\d+)/, (c, m) => [mk
 
 Text arrives lower-case with numbers as digits. Changing values ("double the focal length"), references, undo and comparison already work for every type through its schema; add `say: [...]` to a property for other names. Return nothing to pass the sentence on.
 
-With a planner connected, a rule keeps only sentences it accounts for in full: `leftover` in `src/lang/grammar.ts` looks for words that are in neither the pattern, the type's vocabulary, nor the drawing, and more than one sends the sentence to the planner. Do not work around this with word lists. Mark a rule `guess: true` if it reads a structure into words that do not settle it.
+With a planner connected, a rule keeps only sentences it accounts for in full: `leftover` in `src/lang/grammar.ts` looks for words that are in neither the pattern, the type's vocabulary, nor the drawing, and a single one sends the sentence to the planner. Only rules marked `direct: true` act by themselves then: mark one only if its pattern is a complete command that cannot mean anything else. Do not work around this with word lists.

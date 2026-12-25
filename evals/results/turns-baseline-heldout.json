@@ -1,0 +1,46 @@
+{
+ "at": "2026-12-25T06:22:20.225Z",
+ "planner": "claude-opus-5-6 through Claude Code",
+ "runs": 3,
+ "turns-heldout": {
+  "set": "turns-heldout",
+  "rate": 93.8,
+  "passed": 135,
+  "played": 144,
+  "always": 44,
+  "never": 2,
+  "cases": 48,
+  "kinds": {
+   "correction": "24/24",
+   "reference": "21/24",
+   "undo": "9/9",
+   "scratch": "6/6",
+   "back": "6/6",
+   "topic": "6/6",
+   "number": "11/12",
+   "pause": "3/3",
+   "question": "3/3",
+   "long": "34/39",
+   "fast": "12/12"
+  },
+  "drawings": 182,
+  "clean": 179,
+  "errors": 0,
+  "first": {
+   "instant": {
+    "n": 36,
+    "p50": 4,
+    "p95": 78
+   },
+   "planned": {
+    "n": 394,
+    "p50": 1618,
+    "p95": 7940
+   },
+   "all": {
+    "p50": 1494,
+    "p95": 7417
+   }
+  }
+ }
+}

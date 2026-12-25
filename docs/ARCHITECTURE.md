@@ -31,8 +31,8 @@ Four decisions carry the rest.
 1. Four copies of a small recogniser, each a third of a second behind the last, produce partial words about three times a second. The interpreter reads each partial and draws what it is sure of. The next partial replaces that draft; questions and conditions are not drafted.
    After 0.2 s of quiet the copies are fed silence so that they give up their last words, and they vote. If those words need the planner, its request starts here and is dropped if the final text differs.
 2. The phrase ends after 0.7 s of quiet (loudness first, the recogniser's own rule in noise). The large recogniser gives the final text, checked against the vote. The draft is kept if it matches and replaced if not; either way the sentence is one step to undo.
-3. The interpreter reads it against the current board. If it accounts for enough of the sentence (80 % with a planner to fall back on, 45 % without), its operations are applied at once.
-4. Otherwise, if a background guess matches, that is applied.
+3. The interpreter reads it against the current board. With a planner to fall back on, only taking back, pausing, moving the view and complete commands of which every word is accounted for ("plot sine of x") are applied at once; everything else is the planner's. Without a planner, accounting for 45 % is enough.
+4. Otherwise, if background guesses are on (`CHALK_PREDICT=on`) and one matches, that is applied.
 5. Otherwise the planner gets a digest of the board, recent speech and the sentence. Each line it writes is applied when complete, so the first object appears while the rest is still being written. Rejected lines go back once with the reasons.
 6. If the board changed meanwhile, each operation is compared with the revision the planner saw. Anything that would overwrite a newer change is dropped.
 
@@ -48,6 +48,15 @@ At most one plan runs at a time; sentences that arrive meanwhile are planned tog
 | `src/client` | Interface, sessions (server or in-browser), microphone, exports. |
 | `src/server` | Rooms, sockets, storage, speech worker, Claude, Luminal. |
 | `evals`, `bench`, `tests` | See below. |
+
+Four rules hold for every subject, and `tests/laws.test.ts` checks them on generated boards, screens and drawings instead of examples:
+
+- **What is referred to** is resolved in one place, `src/lang/context.ts`: what was last drawn, changed, marked and taken back, with the old values. The planner reads that; nothing else guesses.
+- **Nothing goes, is marked or is zoomed to without the speaker's words.** The operation quotes them (`asked`) and `src/lang/ground.ts` looks the quote up in what was said. This shows that the words were said, not that they were understood.
+- **The view** follows one policy, `src/render/camera.ts`, for every screen: the most important whole and readable, then its surroundings, and stay if the present view already does that. During a sentence it goes only to something that is there, and settles once at the end.
+- **A finished drawing** is read by `src/core/inspect.ts` (text on text, on lines, outside, clipped, raw markup, empty). What it finds goes back to the planner once.
+
+A large drawing is shown while it is written: its finished parts first, then the whole in their place.
 
 Replaceable without touching the rest: the language model (`Model`, one method), speech (`Asr`), where the lecture lives (`Session`), subjects (`defineType`, `rule`).
 
