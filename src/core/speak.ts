@@ -3,7 +3,7 @@ const WORDS: Record<string, string> = { cdot: ' times ', times: ' times ', div: 
 const DROP2 = /^(?:textcolor|class|color|cssId|style)$/, KEEP1 = /^(?:text|mathrm|mathbf|mathbb|mathcal|mathfrak|operatorname|textbf|textit|mathit|mathsf|boldsymbol|bm|boxed|underline|mbox|textrm)$/, OVER: Record<string, string> = { vec: 'vector ', hat: ' hat', bar: ' bar', overline: ' bar', dot: ' dot', ddot: ' double dot', tilde: ' tilde', widehat: ' hat', widetilde: ' tilde' };
 
 export function sayTex(src: string): string {
-  let i = 0; const s = src;
+  let i = 0; const s = src.replace(/(\b(?:P|Pr|E)\s*(?:\\left)?[([](?:[^()[\]]|\{[^{}]*\})*?)\\(?:mid|vert)\b/g, '$1\\text{ given }');
   const arg = (): string => { while (s[i] === ' ') i++; if (s[i] === '{') { i++; const r = run('}'); return r; } if (s[i] === '\\') return command(); return s[i++] ?? ''; };
   const raw = (): string => { while (s[i] === ' ') i++; if (s[i] !== '{') return s[i++] ?? ''; let d = 0; const a = i + 1; for (; i < s.length; i++) { if (s[i] === '{') d++; else if (s[i] === '}' && --d === 0) return s.slice(a, i++); } return s.slice(a); };
   const command = (): string => {

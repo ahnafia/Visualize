@@ -6,10 +6,10 @@ import type { Model } from '../lang/planner.ts';
 import type { Caps, Role, ToClient, ToServer } from '../shared/protocol.ts';
 import { store } from './dom.ts';
 
-export type Note = Event | { t: 'ready' } | { t: 'link'; up: boolean } | { t: 'cam'; r: [number, number, number, number] } | { t: 'viewers'; n: number } | { t: 'caption'; seg: Segment } | { t: 'captions'; on: boolean } | { t: 'gone' } | { t: 'rejected'; why: string };
+export type Note = Event | { t: 'ready' } | { t: 'link'; up: boolean } | { t: 'cam'; r: [number, number, number, number] } | { t: 'viewers'; n: number } | { t: 'caption'; seg: Segment } | { t: 'captions'; on: boolean } | { t: 'asked'; for: 'captions' } | { t: 'gone' } | { t: 'rejected'; why: string };
 export interface Session {
   board: Board; role: Role; caps: Caps; transcript: Segment[]; readonly shared: boolean; room?: string;
-  say(text: string): void; partial(text: string): void; ops(o: Op[], said?: string, group?: string): void; undo(): void; redo(): void; freeze(v: boolean): void; mic(on: boolean): void; audio(pcm: Int16Array): void; cam(r: [number, number, number, number]): void; captions(on: boolean): void; forget(): void; close(): void;
+  say(text: string): void; partial(text: string): void; ops(o: Op[], said?: string, group?: string): void; undo(): void; redo(): void; freeze(v: boolean): void; mic(on: boolean): void; audio(pcm: Int16Array): void; cam(r: [number, number, number, number]): void; captions(on: boolean): void; askCaptions(): void; forget(): void; close(): void;
 }
 export class LocalSession implements Session {
   board: Board; role: Role = 'instructor'; caps: Caps; transcript: Segment[]; readonly shared = false; private mind: Conductor; private saving = 0;
@@ -22,7 +22,7 @@ export class LocalSession implements Session {
   setModel(m: Model) { this.mind.o.model = m; this.caps = { ...this.caps, ai: m.name }; this.on({ t: 'link', up: true }); }
   say(t: string) { this.mind.say(t); } partial(t: string) { this.mind.partial(t); }
   ops(o: Op[], said?: string, group?: string) { const r = this.board.transact(o, { by: 'instructor', said, group }); if (r.rejected.length) this.on({ t: 'rejected', why: r.rejected[0].why }); }
-  undo() { this.board.undo(); } redo() { this.board.redo(); } freeze(v: boolean) { this.mind.setFrozen(v); } mic() { } audio() { } cam() { } captions() { }
+  undo() { this.board.undo(); } redo() { this.board.redo(); } freeze(v: boolean) { this.mind.setFrozen(v); } mic() { } audio() { } cam() { } captions() { } askCaptions() { }
   forget() { this.mind.close(); if (this.o.key) store.del(this.o.key); clearTimeout(this.saving); this.on({ t: 'gone' }); } close() { this.mind.close(); }
 }
 export class RemoteSession implements Session {
@@ -43,6 +43,6 @@ export class RemoteSession implements Session {
   }
   private send(m: ToServer) { if (this.ready && this.ws?.readyState === 1) this.ws.send(JSON.stringify(m)); else if (m.t !== 'partial' && m.t !== 'cam' && m.t !== 'mic' && this.queue.length < 500) this.queue.push(m); }
   say(text: string) { this.send({ t: 'say', text }); } partial(text: string) { this.send({ t: 'partial', text }); } ops(ops: Op[], said?: string, group?: string) { this.send({ t: 'ops', ops, said, ref: group }); } undo() { this.send({ t: 'undo' }); } redo() { this.send({ t: 'redo' }); } freeze(v: boolean) { this.send({ t: 'freeze', v }); }
-  mic(on: boolean) { this.wantMic = on; this.send({ t: 'mic', on }); } audio(pcm: Int16Array) { if (this.ready && this.ws?.readyState === 1 && this.ws.bufferedAmount < 400_000) this.ws.send(pcm.buffer as ArrayBuffer); } cam(r: [number, number, number, number]) { this.send({ t: 'cam', r }); } captions(on: boolean) { this.send({ t: 'captions', on }); } forget() { this.send({ t: 'forget' }); }
+  mic(on: boolean) { this.wantMic = on; this.send({ t: 'mic', on }); } audio(pcm: Int16Array) { if (this.ready && this.ws?.readyState === 1 && this.ws.bufferedAmount < 400_000) this.ws.send(pcm.buffer as ArrayBuffer); } cam(r: [number, number, number, number]) { this.send({ t: 'cam', r }); } captions(on: boolean) { this.send({ t: 'captions', on }); } askCaptions() { this.send({ t: 'ask', for: 'captions' }); } forget() { this.send({ t: 'forget' }); }
   close() { this.done = true; removeEventListener('online', this.wake); document.removeEventListener('visibilitychange', this.wake); this.ws?.close(); }
 }

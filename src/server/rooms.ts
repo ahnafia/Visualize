@@ -25,6 +25,9 @@ export class Room {
   private raw(p: Peer, s: string) { if (p.ws.readyState !== 1) return; if (p.ws.bufferedAmount > 8e6) { p.ws.close(1013, 'too slow; reconnect to catch up'); return; } p.ws.send(s); }
   private all(m: ToClient, role?: Role) { const s = JSON.stringify(m); for (const p of this.peers) if (!role || p.role === role) this.raw(p, s); } private staff(m: ToClient) { this.all(m, 'instructor'); }
   get caps(): Caps { return { asr: this.d.asr ? 'server' : 'browser', ai: this.d.model?.name ?? null, captions: this.captions }; } get idle() { return this.peers.size ? 0 : Date.now() - this.touched; }
+  private askedAt = 0; private liveAt = 0;
+  /** Captions follow speech as it is spoken, a few times a second. */
+  private live(text: string) { if (!this.captions || !text || Date.now() - this.liveAt < 250) return; this.liveAt = Date.now(); this.all({ t: 'caption', seg: { id: 'live', text, at: this.liveAt, by: '' } }, 'student'); }
   private count() { const n = [...this.peers].filter(p => p.role === 'student').length; this.all({ t: 'viewers', n }); }
   join(ws: WebSocket, key: string | undefined, since: number) {
     const role: Role = this.owns(key) ? 'instructor' : 'student'; const p: Peer = { ws, role, budget: 200, at: Date.now() }; this.peers.add(p); const full = !(since > 0 && since <= this.board.rev); const log = full ? this.board.log : this.board.log.filter(e => e.rev > since);
@@ -33,12 +36,13 @@ export class Room {
     ws.on('close', () => { p.ear?.close(); this.peers.delete(p); this.touched = Date.now(); this.count(); });
   }
   private handle(p: Peer, m: ToServer) {
+    if (m.t === 'ask' && p.role === 'student') { /* the instructor decides; one request is enough for a while */ if (!this.captions && Date.now() - this.askedAt > 60e3) { this.askedAt = Date.now(); this.staff({ t: 'asked', for: 'captions' }); } return; }
     if (p.role !== 'instructor') return; const M = this.mind;
     switch (m.t) {
-      case 'say': if (typeof m.text === 'string') M.say(m.text.slice(0, 2000)); return; case 'partial': if (typeof m.text === 'string') M.partial(m.text.slice(0, 2000)); return;
+      case 'say': if (typeof m.text === 'string') M.say(m.text.slice(0, 2000)); return; case 'partial': if (typeof m.text === 'string') { M.partial(m.text.slice(0, 2000)); this.live(m.text.slice(0, 2000)); } return;
       case 'ops': { if (!Array.isArray(m.ops) || m.ops.length > 200) return; const r = this.board.transact(m.ops, { by: 'instructor', said: m.said, group: typeof m.ref === 'string' ? m.ref.slice(0, 40) : undefined }); if (r.rejected.length) this.raw(p, JSON.stringify({ t: 'rejected', ref: m.ref, why: r.rejected[0].why } satisfies ToClient)); return; }
-      case 'undo': this.board.undo(); return; case 'redo': this.board.redo(); return; case 'freeze': M.setFrozen(!!m.v); return;
-      case 'mic': if (m.on && this.d.asr) p.ear ??= this.d.asr.listen({ partial: (t, settled) => M.partial(t, settled), final: t => M.say(t), slow: ms => this.staff({ t: 'event', e: { t: 'notice', severity: 'info', text: `Speech recognition is running behind (${Math.round(ms)} ms per chunk).` } }) }); else if (!m.on && p.ear) { const e = p.ear; p.ear = undefined; e.flush(); setTimeout(() => e.close(), 1500); } return;
+      case 'undo': this.board.undo(); return; case 'redo': this.board.redo(); return; case 'freeze': M.setFrozen(!!m.v); this.all({ t: 'event', e: { t: 'control', c: { do: m.v ? 'freeze' : 'resume' } } }, 'student'); return;
+      case 'mic': if (m.on && this.d.asr) p.ear ??= this.d.asr.listen({ partial: (t, settled) => { M.partial(t, settled); this.live(t); }, final: t => M.say(t), slow: ms => this.staff({ t: 'event', e: { t: 'notice', severity: 'info', text: `Speech recognition is running behind (${Math.round(ms)} ms per chunk).` } }) }); else if (!m.on && p.ear) { const e = p.ear; p.ear = undefined; e.flush(); setTimeout(() => e.close(), 1500); } return;
       case 'cam': if (Array.isArray(m.r) && m.r.length === 4 && m.r.every(Number.isFinite)) this.all({ t: 'cam', r: (this.cam = m.r) }, 'student'); return; case 'captions': this.captions = !!m.on; this.all({ t: 'captions', on: this.captions }); return;
       case 'forget': this.all({ t: 'gone' }); this.mind.close(); for (const q of this.peers) q.ws.close(1000); rmSync(this.dir, { recursive: true, force: true }); this.onForget?.(); return;
     }

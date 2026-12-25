@@ -1,5 +1,5 @@
 :root { --bg: #15191b; --panel: #1e2427; --ink: #f1eee6; --dim: #9aa3a2; --line: #333c3f; --yellow: #f3cb62; --coral: #f28c7a; --blue: #7ab6f3; --green: #84d29e; --hover: #2a3235; color-scheme: dark; font: 450 15px/1.45 "Hanken Grotesk Variable", "Hanken Grotesk", system-ui, sans-serif; }
-[data-theme=light] { --bg: #fbfbf9; --panel: #ffffff; --ink: #1a1e21; --dim: #5f686d; --line: #d9dddc; --yellow: #b47a00; --coral: #cc432f; --blue: #1c6bc0; --green: #1b844b; --hover: #eff1ef; color-scheme: light; }
+[data-theme=light] { --bg: #fbfbf9; --panel: #ffffff; --ink: #1a1e21; --dim: #5f686d; --line: #d9dddc; --yellow: #8a5d00; --coral: #cc432f; --blue: #1c6bc0; --green: #1b844b; --hover: #eff1ef; color-scheme: light; }
 * { box-sizing: border-box; margin: 0; } [hidden] { display: none !important; }
 html, body, #app { height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); overscroll-behavior: none; }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; outline: none; user-select: none; -webkit-user-select: none; }

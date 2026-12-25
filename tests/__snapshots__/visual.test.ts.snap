@@ -722,9 +722,9 @@ exports[`each type > diagram 1`] = `
 exports[`each type > distribution 1`] = `
 [
   {
-    "alt": "normal distribution, mean 100, sd 15, shaded probability 0.6827",
+    "alt": "normal distribution, mean 100, sd 15, shaded 85 to 115, shaded probability 0.6827",
     "marks": {
-      "path": 4,
+      "path": 6,
       "text": 9,
     },
     "size": [
@@ -732,14 +732,14 @@ exports[`each type > distribution 1`] = `
       374,
     ],
     "text": [
+      "85 @216,330.5",
+      "115 @346,330.5",
       "40 @21,330.5",
       "60 @107.5,330.5",
-      "80 @194.5,330.5",
       "100 @281,330.5",
-      "120 @367.5,330.5",
       "140 @454.5,330.5",
       "160 @541,330.5",
-      "mean 100   sd 15   shaded probability 0.6827 @21,356.5",
+      "mean 100   sd 15   shaded 85 to 115   shaded probability 0.6827 @21,356.5",
       "Normal distribution @21,28.5",
     ],
     "type": "distribution",
@@ -1293,24 +1293,25 @@ exports[`each type > scheduler 1`] = `
 exports[`each type > search_tree 1`] = `
 [
   {
-    "alt": "Binary search tree of height 3",
+    "alt": "Binary search tree of height 3, root 8. 3 has 1 on the left and 6 on the right; 8 has 3 on the left and 10 on the right. Find 6: found after 3 comparisons.",
     "marks": {
       "circle": 5,
       "path": 4,
-      "rect": 1,
-      "text": 6,
+      "rect": 2,
+      "text": 7,
     },
     "size": [
-      264,
-      259.5,
+      328,
+      300,
     ],
     "text": [
-      "8 @180,42",
-      "3 @84,114",
-      "10 @228,114",
       "1 @36,186",
+      "3 @84,114",
       "6 @132,186",
-      "height 3, found 6 in 3 comparisons @16,244",
+      "8 @180,42",
+      "10 @228,114",
+      "height 3 @16,244",
+      "Find 6: found after 3 comparisons @16,268",
     ],
     "type": "search_tree",
   },

@@ -3,7 +3,7 @@ import { typeOf, allTypes, type Dep, type DrawCtx, type Kid, type Computed } fro
 import { checkProps, isFormula, withDefaults } from './schema.ts';
 import { parse } from './expr.ts';
 import { place, settle, type Box } from './layout.ts';
-import { M, type Drawing } from './marks.ts';
+import { M, textW, type Drawing } from './marks.ts';
 
 export interface Evaluated { p: any; out: any; ok: boolean; issues: Notice[]; assumptions: string[]; key: number }
 const clone = <T>(x: T): T => (x === undefined ? x : structuredClone(x));
@@ -108,6 +108,8 @@ export class Board {
       r = d.draw(c);
       for (const k of kids) { const dd = k.def.durOn?.(k.out); if (dd) r.dur = Math.max(r.dur ?? 0, dd); }
     } catch (x: any) { r = broken(n, { issues: [{ severity: 'error', text: `${d.title} could not be drawn: ${x.message}` }] }); }
+    // A version drawn beside another says which one it is.
+    if (n.label && !/[\\{]/.test(n.label) && n.variantOf && !r.marks.some((m: any) => m.t === 'text' && String(m.s).toLowerCase().includes(n.label!.toLowerCase()))) { const w = textW(n.label, 15, 600); r = { ...r, w: Math.max(r.w, w + 24), h: r.h + 26, marks: [...r.marks, M.text('variant', 12, r.h + 12, n.label, 15, 'ink', 'l', { weight: 600 })], alt: `${n.label}: ${r.alt ?? ''}` }; }
     if (n.collapsed) r = { ...r, w: r.w * 0.4, h: r.h * 0.4 };
     if (ck) this.draws.set(ck, r); return r;
   }

@@ -39,6 +39,8 @@ Write one JSON object per line and nothing else: no prose, no code fences, no ar
 - Each object is listed with its place on the board as @x,y (x grows to the right, y grows downward). Use it for "the bottom one" or "the graph on the left".
 - "Not X", "it isn't X" and "I didn't say X" remove or replace X. Never draw what was denied.
 - A diagram makes claims: every path, read along its arrows, must be true, and so must every path that remains after your change. When something acts against a chain (a drug, a policy, a fault), leave the normal chain as it is, draw the thing with a "blocks" edge in coral on the step it stops, and show the result as its own short branch or diagram ending in the opposite outcome ("BP ↓"). Never rename one step so that the steps after it become false, and never let a decrease flow into a box that says ↑.
+- Curves, regions and lines that are told apart need words on them, not only colours: label each ("H₀", "H₁", "α", "β"), and show a named region by drawing it (area on axes, shade/also/marks on a distribution), not by a note beside the figure.
+- Several shaded parts or lines of one curve belong on that curve. Update it; branch only to compare different settings.
 - Give an object a title only when it says more than the topic heading above it.
 - Before and after, or with and without: one chart with both, or branch, never two separate charts.
 - Dates finer than a year: "at" as a decimal year and "when" as it was said ("14 July 1789").
