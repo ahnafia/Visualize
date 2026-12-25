@@ -185,7 +185,7 @@ export class Board {
         const n = this.need(op.id); const d = def(n.type); const raw = op.props ?? {}; const patch = props(n.type, d.patch ? d.patch(n.props, raw) : raw, true); this.fresh(n, Object.keys(patch), x.meta);
         const next = { ...n.props }; for (const [k, v] of Object.entries(patch)) v === null ? delete next[k] : (next[k] = v);
         const errs: string[] = []; checkProps(d.schema, next, '', errs, false); if (errs.length) throw new OpError(errs[0]);
-        put({ ...n, props: next, label: op.label ?? n.label, ghosts: op.compare ? [...(n.ghosts ?? []), { props: n.props, label: describePatch(n.props, patch) }].slice(-3) : n.ghosts }); verify(n.id); return;
+        put({ ...n, epistemic: n.epistemic === 'assumed' && x.meta.said && Object.keys(patch).some(k => /^(?:expr|rows|value|data|v|refs|params)$/.test(k)) ? 'stated' : n.epistemic, props: next, label: op.label ?? n.label, ghosts: op.compare ? [...(n.ghosts ?? []), { props: n.props, label: describePatch(n.props, patch) }].slice(-3) : n.ghosts }); verify(n.id); return;
       }
       case 'transform': {
         const n = this.need(op.id); def(op.type); const { ghosts: _, near: __, ...keep } = n;
@@ -224,7 +224,7 @@ export class Board {
       case 'collapse': { const n = this.need(op.id); if (n.pinned && op.value !== false) throw new OpError(`${op.id} is pinned`); put({ ...n, collapsed: (op.value ?? true) || undefined }); return; }
       case 'move': { const n = this.need(op.id); if (this.hostOf(n)) throw new OpError(`${op.id} lives inside ${n.props.on}`); if (op.near) { this.need(op.near.id); put({ ...n, pos: undefined, held: undefined, near: { id: op.near.id, side: op.near.side ?? 'right' } }); x.fresh.push(n.id); } else put({ ...n, pos: { x: op.x ?? n.pos!.x, y: op.y ?? n.pos!.y }, held: true }); return; }
       case 'topic': {
-        const cur = this.topics(); const empty = cur.length && !this.nodes().some(n => n.topic === cur[cur.length - 1].id) ? cur[cur.length - 1] : undefined;
+        const cur = this.topics(); /* also when this same sentence drew something before it named the subject */ const own = (n: Node) => !cur[cur.length - 1].title && x.meta.by === 'planner' && !!x.meta.said && n.said === x.meta.said; const empty = cur.length && !this.nodes().some(n => n.topic === cur[cur.length - 1].id && !own(n)) ? cur[cur.length - 1] : undefined;
         const id = empty?.id ?? op.id ?? `t${cur.length + 1}`; let right = 0; for (const b of this.boxes()) right = Math.max(right, b.x + b.w);
         set('t:' + id, { id, title: op.title.slice(0, 90), x: empty?.x ?? (cur.length ? right + 260 : 0), at: empty?.at ?? cur.length }); set('view', { ...this.view, topic: id, focus: undefined, asking: undefined }); return;
       }

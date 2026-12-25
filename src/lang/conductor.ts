@@ -8,7 +8,7 @@
  */
 import type { Board } from '../core/board.ts';
 import type { Entry, Op } from '../core/ir.ts';
-import { interpret, coverage, type Control, type Reading } from './grammar.ts';
+import { interpret, coverage, partial as missed, type Control, type Reading } from './grammar.ts';
 import './subjects.ts';
 import { normalize } from './normalize.ts';
 import { ask, GUESS, Lines, SYSTEM, type Heard, type Model, type Usage } from './planner.ts';
@@ -29,6 +29,11 @@ const NEW = /^(?:scratch that|strike that|forget (?:that|it)|no,? (?:not that|wa
 /** A question, or a condition whose question may still be coming: drawing it early could give the answer away. */
 const WAIT = /^(?:if|when|whenever)\b|\b(?:do you (?:all )?think|would you|guess|predict|who can|can (?:anyone|someone)|does anyone)\b/;
 const TAKEN_BACK = /\b(?:scratch that|strike that|never ?mind|forget (?:it|that)|cancel that)\W*$/;
+/** The speaker goes on to the answer. */
+const LETS = /^(?:(?:all right|so|and) )?(?:see|find out|look|check|try it|the answer)\b/;
+const CLOSE = /\b(?:zoom|closer|close up|inside|magnif|enlarge|go(?:ing)? in)/i;
+/** Words with which a speaker sends the class's eyes somewhere. Without them the camera is the board's own business. */
+const LOOK = /\b(?:look|zoom|focus|closer|close up|notice|watch|back to|go(?:ing)? (?:in|to|back)|return|over (?:here|there)|right here|inside|magnif|enlarge|remember|recall|earlier|see how|pay attention|this part|that part)\b/i;
 export class Conductor {
   readonly transcript: Segment[] = []; frozen = false; readonly usage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, usd: 0 };
   private job?: Job; private queue: { seg: Segment; h: Heard }[] = []; private held?: { ops: Op[]; controls: Control[]; text: string }; private guesses: Guess[] = []; private guessing?: AbortController; private lastGuess = -1e9; private seq = 0; private memo?: { rev: number; text: string; r: Reading }; private closed = false; private draft?: Draft; private hint = ''; private early?: Early; private lastEarly = -1e9; private quiet?: ReturnType<typeof setTimeout>;
@@ -49,7 +54,7 @@ export class Conductor {
   private sketch(text: string, settled: boolean) {
     if (this.o.draft === false || this.job || this.queue.length || this.held) return; const n = normalize(text).core; if (WAIT.test(n) || TAKEN_BACK.test(n)) return;
     const d = this.draft; const r = this.read(text, d?.base); const name = r.rules.join(); const steady = settled || name === this.hint; this.hint = name;
-    const clear = r.rules.length > 0 && !r.rest.length && !r.ask && !r.controls.length && !r.ambiguous && r.ops.length > 0 && (r.reflex || r.coverage >= 0.8) && !r.ops.some(o => o.op === 'notice' || o.op === 'ask' || !settled && (o.op === 'delete' || o.op === 'topic' || o.op === 'collapse' || o.op === 'restore'));
+    const clear = r.rules.length > 0 && !r.rest.length && !r.ask && !r.controls.length && !r.ambiguous && r.ops.length > 0 && (r.reflex || r.coverage >= 0.8) && !(this.o.model && missed(r, text)) && !r.ops.some(o => o.op === 'notice' || o.op === 'ask' || !settled && (o.op === 'delete' || o.op === 'topic' || o.op === 'collapse' || o.op === 'restore'));
     if (!clear) { if (settled && !d && !(r.rules.length && r.coverage >= 0.8)) this.start(text, n); return; } if (!steady) return; const ops = JSON.stringify(r.ops); if (d?.ops === ops) return;
     const base = d?.base ?? this.board.fork(); if (base.fork().transact(r.ops, { by: 'instructor' }, true).entry?.notices.some(x => x.severity === 'check')) return; // a doubt about half a sentence is not worth raising
     if (d && !this.withdraw(d)) return; const e = this.board.transact(r.ops, { by: 'instructor', said: text.trim(), group: `d${this.board.rev + 1}` }).entry; if (!e) { this.draft = undefined; return; } this.stats[d ? 'revised' : 'drafts']++;
@@ -62,12 +67,13 @@ export class Conductor {
   /** A finished phrase, spoken or typed. */
   say(text: string, by = 'instructor', joined = false): Segment {
     const t0 = this.now(); const seg: Segment = { id: `s${++this.seq}`, text: text.trim(), at: Date.now(), by }; if (!seg.text) return seg; this.transcript.push(seg); const done = (path: Segment['path'], first?: number) => { seg.path = path; seg.ms = +(this.now() - t0).toFixed(1); this.emit({ t: 'heard', seg }); if (path !== 'model') this.dropEarly(), this.emit({ t: 'timing', seg: seg.id, path: path!, first, total: seg.ms }); this.status(); return seg; };
-    clearTimeout(this.quiet); this.hint = ''; const d = this.draft; this.draft = undefined; if (d) { const q = this.read(text, d.base); const n = normalize(text).core; if (!q.ask && !TAKEN_BACK.test(n)) { if (JSON.stringify(q.ops) === d.ops && !q.controls.length) return this.keep(q, seg, done, t0); if (!(q.rules.length && q.coverage >= (this.o.model ? 0.8 : 0.45)) && n.startsWith(d.text)) return this.keep({ ...q, rules: d.rules, rest: [n.slice(d.text.length)] }, seg, done, t0); } this.withdraw(d); if (TAKEN_BACK.test(n) && !q.ask) return done('instant'); }
+    clearTimeout(this.quiet); this.hint = ''; const d = this.draft; this.draft = undefined; if (d) { const q = this.read(text, d.base); const n = normalize(text).core; if (!q.ask && !TAKEN_BACK.test(n)) { if (JSON.stringify(q.ops) === d.ops && !q.controls.length && !(this.o.model && missed(q, text))) return this.keep(q, seg, done, t0); if (!(q.rules.length && q.coverage >= (this.o.model ? 0.8 : 0.45)) && n.startsWith(d.text)) return this.keep({ ...q, rules: d.rules, rest: [n.slice(d.text.length)] }, seg, done, t0); } this.withdraw(d); if (TAKEN_BACK.test(n) && !q.ask) return done('instant'); }
     const r = this.read(text); const c0 = r.controls[0]?.do; if (this.frozen && c0 !== 'resume') return done('none'); if (c0 === 'resume') this.frozen = false; if (c0 === 'freeze') { this.frozen = true; this.cancel(); }
     const n = normalize(text).core; if (NEW.test(n) && (this.job || this.queue.length)) { const had = this.job; this.cancel(); if (had?.first !== undefined && !r.controls.length) this.board.undo(by); if (had && had.first === undefined && c0 === 'undo' || !n.replace(NEW, '').replace(/^[\s,.]+/, '')) { if (had?.first !== undefined && c0 === 'undo') this.control(r.controls, by); return done('instant'); } }
+    if (this.board.view.asking && LETS.test(n) && !r.ask && c0 !== 'reveal') this.commit([{ op: 'answered' }], seg, by);
     if (r.ask) { this.held = r.ops.length || r.controls.length ? { ops: r.ops, controls: r.controls, text: r.ask } : { ops: [], controls: [], text: r.ask }; this.commit([{ op: 'ask', text: r.ask }], seg, by); return done('held'); }
     if (c0 === 'reveal') { const h = this.held; this.held = undefined; if (h) { this.commit([{ op: 'answered' }, ...h.ops], { ...seg, text: h.text }, by); this.control(h.controls, by); return done('instant'); } if (this.board.view.asking) this.commit([{ op: 'answered' }], seg, by); else this.control([{ do: 'play' }], by); return done('instant'); }
-    const need = this.o.model ? 0.8 : 0.45; const sure = r.reflex || r.rules.length > 0 && r.coverage >= need;
+    const need = this.o.model ? 0.8 : 0.45; const sure = r.reflex || r.rules.length > 0 && r.coverage >= need && !(this.o.model && missed(r, text));
     // A long pause in the middle: "Make it" … "four meters". Neither half means anything, both together do.
     const half = sure || joined ? undefined : this.transcript.at(-2); if (half?.path === 'none' && seg.at - half.at < 6000 && half.text.split(' ').length < 9) { const whole = `${half.text.replace(/[.,?!\s]+$/, '')} ${seg.text}`; const q = interpret(this.board, whole); if ((q.reflex || q.rules.length && q.coverage >= 0.8) && !q.rest.length && !q.ask) { half.path = 'instant'; this.transcript.pop(); return this.say(whole, by, true); } }
     if (sure) {
@@ -108,7 +114,7 @@ export class Conductor {
   /** The model is unreachable: draw whatever the interpreter made of the sentence, even if it was not certain. */
   private fallback(heard: Job['heard']) { for (const { seg, h } of heard) { if (h.done) continue; const r = interpret(this.board, seg.text); if (r.rules.length && r.coverage >= 0.45 && !r.ask) { this.commit(r.ops, seg, seg.by); this.control(r.controls, seg.by); } } }
   private async plan(job: Job, prompt: string, seg: Segment, t0: number, early?: Early): Promise<{ line: string; why: string }[]> {
-    const lines = new Lines(); const bad: { line: string; why: string }[] = []; const run = (ops: Op[]) => { for (const op of ops) { if (job.ctl.signal.aborted || this.job !== job) return; const r = this.commit([op], seg, 'planner', job.base, job.group); if (r.rejected.length) { const why = r.rejected[0].why; if (/^stale/.test(why)) { this.stats.stale++; continue; } this.stats.rejected++; bad.push({ line: JSON.stringify(op).slice(0, 600), why }); } else if (job.first === undefined) job.first = this.now() - t0; if (op.op === 'ask') this.held ??= { ops: [], controls: [], text: op.text }; } };
+    const lines = new Lines(); const heard = job.heard.map(x => x.seg.text).join(' '); const bad: { line: string; why: string }[] = []; const run = (ops: Op[]) => { for (const op of ops) { if (job.ctl.signal.aborted || this.job !== job) return; if (op.op === 'focus') { if (!LOOK.test(heard)) continue; if (op.part && !CLOSE.test(heard)) delete op.part; } const r = this.commit([op], seg, 'planner', job.base, job.group); if (r.rejected.length) { const why = r.rejected[0].why; if (/^stale/.test(why)) { this.stats.stale++; continue; } this.stats.rejected++; bad.push({ line: JSON.stringify(op).slice(0, 600), why }); } else if (job.first === undefined) job.first = this.now() - t0; if (op.op === 'ask') this.held ??= { ops: [], controls: [], text: op.text }; } };
     let r: { usage?: Usage; stopped?: string }; if (early) { job.ctl.signal.addEventListener('abort', () => early.ctl.abort(), { once: true }); early.to = d => run(lines.push(d)); run(lines.push(early.text)); r = await early.end; } else r = await this.o.model!.stream({ system: this.system(), prompt, tier: 'plan', signal: job.ctl.signal, onText: d => run(lines.push(d)) }); run(lines.end()); for (const b of lines.bad) bad.push({ line: b, why: 'not a valid operation line' }); if (r.usage) this.spend(r.usage); if (r.stopped === 'refusal') throw new Error('the model declined this request'); return bad;
   }
   private sys?: string; private system() { return (this.sys ??= SYSTEM()); }

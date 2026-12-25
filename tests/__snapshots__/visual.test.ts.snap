@@ -3,7 +3,7 @@
 exports[`each lecture script > calculus 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; sine: y equals sine of x; tangent to sine at x = 1, slope 0.54",
     "marks": {
       "circle": 1,
       "glyph": 15,
@@ -33,7 +33,7 @@ exports[`each lecture script > calculus 1`] = `
     "type": "axes",
   },
   {
-    "alt": "\\frac{d}{dx}\\left[\\sin x\\right]=\\cos x",
+    "alt": "derivative with respect to x of [sine of x] equals cosine of x",
     "marks": {
       "glyph": 14,
       "rect": 1,
@@ -51,7 +51,7 @@ exports[`each lecture script > calculus 1`] = `
 exports[`each lecture script > linear algebra 1`] = `
 [
   {
-    "alt": "2D coordinates, transformed (area scale 2)",
+    "alt": "2D coordinates, transformed (area scale 2); vector v (3, 2), carried to (8, 2); vector imath hat (1, 0), carried to (2, 0); vector jmath hat (0, 1), carried to (1, 1)",
     "marks": {
       "glyph": 14,
       "path": 69,
@@ -80,7 +80,7 @@ exports[`each lecture script > linear algebra 1`] = `
     "type": "axes",
   },
   {
-    "alt": "A=\\begin{bmatrix}2&1\\\\0&1\\end{bmatrix}; \\det A=(2)(1)-(1)(0)=\\textcolor{yellow}{2}",
+    "alt": "A equals matrix row 1: 2, 1; row 2: 0, 1; determinant of A equals (2)(1) minus (1)(0) equals 2",
     "marks": {
       "glyph": 28,
     },
@@ -97,7 +97,7 @@ exports[`each lecture script > linear algebra 1`] = `
 exports[`each lecture script > market 1`] = `
 [
   {
-    "alt": "Market: 2D coordinates",
+    "alt": "Market: 2D coordinates, quantity across, price up; supply: y equals 1 plus 0.8x; demand: y equals 9 minus 0.8x plus 1.6, before: 9 minus 0.8x; Equilibrium: (6, 5.8)",
     "marks": {
       "circle": 1,
       "path": 23,
@@ -124,8 +124,8 @@ exports[`each lecture script > market 1`] = `
       "quantity @626,510",
       "price @58,50",
       "supply @546,91.5",
-      "demand @522.5,356",
-      "Equilibrium (6, 5.8) @420.5,228.5",
+      "demand @560,300",
+      "Equilibrium (6, 5.8) @441.5,228.5",
       "Market @46,24",
     ],
     "type": "axes",
@@ -451,7 +451,7 @@ exports[`each type > algorithm 1`] = `
 exports[`each type > area 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; f: y equals sine of x plus 2; area under f from 0 to 2: 5.4161, estimated with 8 rectangles as 5.2951",
     "marks": {
       "glyph": 28,
       "path": 30,
@@ -522,7 +522,7 @@ exports[`each type > axes 1`] = `
 exports[`each type > ball 1`] = `
 [
   {
-    "alt": "3D coordinates",
+    "alt": "3D coordinates; bowl: z equals x squared plus y squared; Rolling ball",
     "marks": {
       "circle": 1,
       "glyph": 10,
@@ -630,7 +630,7 @@ exports[`each type > chart 1`] = `
 exports[`each type > crossing 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; supply: y equals x; demand: y equals 4 minus x; Equilibrium: (2, 2)",
     "marks": {
       "circle": 1,
       "glyph": 6,
@@ -660,7 +660,7 @@ exports[`each type > crossing 1`] = `
       "6 @329,149",
       "8 @329,106",
       "10 @329,63",
-      "Equilibrium (2, 2) @382,266.5",
+      "Equilibrium (2, 2) @499.5,235",
     ],
     "type": "axes",
   },
@@ -670,7 +670,7 @@ exports[`each type > crossing 1`] = `
 exports[`each type > descent 1`] = `
 [
   {
-    "alt": "3D coordinates",
+    "alt": "3D coordinates; bowl: z equals x squared plus y squared; Gradient descent",
     "marks": {
       "circle": 26,
       "glyph": 18,
@@ -750,7 +750,7 @@ exports[`each type > distribution 1`] = `
 exports[`each type > equation 1`] = `
 [
   {
-    "alt": "\\int_{0}^{\\infty} e^{-x^{2}}\\,dx=\\frac{\\sqrt{\\pi}}{2}\\approx 0.88623",
+    "alt": "integral from 0 to infinity of e to the power (minus x squared) dx equals square root of pi over 2 is about 0.88623",
     "marks": {
       "glyph": 21,
       "rect": 2,
@@ -768,7 +768,7 @@ exports[`each type > equation 1`] = `
 exports[`each type > figure 1`] = `
 [
   {
-    "alt": "Figure: Nucleus",
+    "alt": "Picture: Nucleus",
     "marks": {
       "circle": 7,
       "rect": 1,
@@ -899,7 +899,7 @@ exports[`each type > keyboard 1`] = `
 exports[`each type > matrix 1`] = `
 [
   {
-    "alt": "x_{1}=\\begin{bmatrix}2&1\\\\0&1\\end{bmatrix}; \\det x_{1}=(2)(1)-(1)(0)=\\textcolor{yellow}{2}",
+    "alt": "x 1 equals matrix row 1: 2, 1; row 2: 0, 1; determinant of x 1 equals (2)(1) minus (1)(0) equals 2",
     "marks": {
       "glyph": 30,
     },
@@ -1128,7 +1128,7 @@ exports[`each type > perspective 1`] = `
 exports[`each type > plot 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; x1: y equals x squared",
     "marks": {
       "glyph": 4,
       "path": 22,
@@ -1163,7 +1163,7 @@ exports[`each type > plot 1`] = `
 exports[`each type > points 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; points: (1, 1), (2, 3), fitted line with slope 2 and correlation 1",
     "marks": {
       "circle": 2,
       "glyph": 11,
@@ -1242,7 +1242,7 @@ exports[`each type > raft 1`] = `
 exports[`each type > reaction 1`] = `
 [
   {
-    "alt": "\\mathrm{CH_{4}}+\\textcolor{yellow}{2}\\,\\mathrm{O_{2}}\\;\\longrightarrow\\;\\mathrm{CO_{2}}+\\textcolor{yellow}{2}\\,\\mathrm{H_{2}O}",
+    "alt": "CH 4 plus 2 O 2 to CO 2 plus 2 H 2O",
     "marks": {
       "glyph": 16,
     },
@@ -1259,27 +1259,29 @@ exports[`each type > reaction 1`] = `
 exports[`each type > scheduler 1`] = `
 [
   {
-    "alt": "round_robin: average wait 3",
+    "alt": "CPU schedule, round robin, quantum 2: P1 0 to 2, P2 2 to 4, P1 4 to 6, P2 6 to 7, P1 7 to 8; P1 waits 3, P2 waits 3; average wait 3",
     "marks": {
       "path": 4,
       "rect": 5,
-      "text": 12,
+      "text": 14,
     },
     "size": [
-      759,
+      513,
       170,
     ],
     "text": [
       "P1 @29,61.5",
-      "waits 3, turnaround 8 @617,61.5",
+      "waits 3 @415,55.5",
+      "turnaround 8 @415,70.5",
       "P2 @29,95.5",
-      "waits 3, turnaround 6 @617,95.5",
+      "waits 3 @415,89.5",
+      "turnaround 6 @415,104.5",
       "0 @41,128.5",
-      "2 @181,128.5",
-      "4 @321,128.5",
-      "6 @461,128.5",
-      "7 @531,128.5",
-      "8 @601,128.5",
+      "2 @131,128.5",
+      "4 @221,128.5",
+      "6 @311,128.5",
+      "7 @356,128.5",
+      "8 @401,128.5",
       "Round robin, quantum 2 @41,26.5",
       "average wait 3   average turnaround 7 @41,154.5",
     ],
@@ -1388,7 +1390,7 @@ exports[`each type > table 1`] = `
 exports[`each type > tangent 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; f: y equals sine of x; tangent to f at x = 1, slope 0.54",
     "marks": {
       "circle": 2,
       "glyph": 26,
@@ -1489,7 +1491,7 @@ exports[`each type > value 1`] = `
 exports[`each type > vector 1`] = `
 [
   {
-    "alt": "2D coordinates",
+    "alt": "2D coordinates; vector x1 (3, 2)",
     "marks": {
       "glyph": 11,
       "path": 23,

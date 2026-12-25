@@ -33,6 +33,10 @@ export function wrap(t: string, size: number, max: number, weight = 450): string
   if (l) out.push(l); return out.length ? out : [''];
 }
 type O = Partial<Base>;
+const SUP: Record<string, string> = Object.fromEntries([...'0123456789+-=()abcdefghijklmnoprstuvwxyzTABDEGHIJKLMNOPRUVW'].map((c, i) => [c, [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ᵃᵇᶜᵈᵉᶠᵍʰⁱʲᵏˡᵐⁿᵒᵖʳˢᵗᵘᵛʷˣʸᶻᵀᴬᴮᴰᴱᴳᴴᴵᴶᴷᴸᴹᴺᴼᴾᴿᵁⱽᵂ'][i]])), SUB: Record<string, string> = Object.fromEntries([...'0123456789+-=()aehijklmnoprstuvx'].map((c, i) => [c, [...'₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ'][i]]));
+const SIGN: Record<string, string> = { alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', theta: 'θ', lambda: 'λ', mu: 'μ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', phi: 'φ', varphi: 'φ', psi: 'ψ', omega: 'ω', Delta: 'Δ', Sigma: 'Σ', Omega: 'Ω', Phi: 'Φ', infty: '∞', to: '→', rightarrow: '→', mapsto: '↦', le: '≤', leq: '≤', ge: '≥', geq: '≥', neq: '≠', sim: '∼', cdot: '·', times: '×', circ: '∘', in: '∈', subset: '⊂', ker: 'ker ', partial: '∂', nabla: '∇' };
+/** Labels are plain letters, but formulas creep into them: "f^{-1}(U)" becomes f⁻¹(U). What has no such letter is left as it was. */
+export const plain = (t: string): string => { if (typeof t !== 'string' || !/[\\^_$⁻⁺]/.test(t)) return t; const lift = (x: string, M: Record<string, string>, all: string) => { const o = [...x.replace(/−/g, '-')].map(c => M[c]); return o.every(Boolean) ? o.join('') : all; }; return t.replace(/\$([^$]*[\\^_][^$]*)\$/g, '$1').replace(/\\([A-Za-z]+) ?/g, (a, n) => SIGN[n] ?? a).replace(/\^\{([^{}]+)\}/g, (a, x) => lift(x, SUP, a)).replace(/\^(-?\d+|[nT](?![A-Za-z]))/g, (a, x) => lift(x, SUP, a)).replace(/([⁻⁺])(\d+)/g, (a, s, d) => s + lift(d, SUP, d)).replace(/_\{([^{}]+)\}/g, (a, x) => lift(x, SUB, a)).replace(/(?<![A-Za-z\d])([A-Za-z])_(\d+)(?![\w])/g, (a, l, d) => l + lift(d, SUB, d)); };
 export const M = {
   path: (k: string, p: number[], o: O & Record<string, any> = {}): Mark => ({ t: 'path', k, p, stroke: 'ink', w: 2, ...o } as Mark),
   fill: (k: string, p: number[], fill: Color, fo = 0.2, o: O & Record<string, any> = {}): Mark => ({ t: 'path', k, p, close: true, fill, fo, ...o } as Mark),
@@ -40,7 +44,7 @@ export const M = {
   arrow: (k: string, x1: number, y1: number, x2: number, y2: number, stroke: Color = 'ink', w = 2.5, o: O & Record<string, any> = {}): Mark => ({ t: 'path', k, p: [x1, y1, x2, y2], stroke, w, head: Math.min(12, 6 + w * 2, Math.hypot(x2 - x1, y2 - y1) * 0.5), ...o } as Mark),
   circle: (k: string, x: number, y: number, r: number, o: O & Record<string, any> = {}): Mark => ({ t: 'circle', k, x, y, r, ...o } as Mark),
   rect: (k: string, x: number, y: number, w: number, h: number, o: O & Record<string, any> = {}): Mark => { const { sw, ...r } = o; return { t: 'rect', k, x, y, w_: w, h, r: 6, ...r, w: sw ?? 1.6 } as Mark; },
-  text: (k: string, x: number, y: number, s: string, size = 16, color: Color = 'ink', align: 'l' | 'c' | 'r' = 'l', o: O & Record<string, any> = {}): Mark => ({ t: 'text', k, x, y, s, size, color, align, ...o } as Mark),
+  text: (k: string, x: number, y: number, s: string, size = 16, color: Color = 'ink', align: 'l' | 'c' | 'r' = 'l', o: O & Record<string, any> = {}): Mark => ({ t: 'text', k, x, y, s: plain(s), size, color, align, ...o } as Mark),
   para: (k: string, x: number, y: number, s: string, size: number, max: number, color: Color = 'ink', align: 'l' | 'c' | 'r' = 'l', o: O & Record<string, any> = {}): Mark[] => wrap(s, size, max, o.weight as number).map((l, i) => M.text(`${k}.${i}`, x, y + i * size * 1.3, l, size, color, align, o)),
 };
 /** Typeset maths at (x, baseline y). */
@@ -86,7 +90,7 @@ export function spread(tags: Tag[], avoid: [number, number, number, number][] = 
     const size = g.size ?? 15; const m = g.math ? maths(g.k, g.s, 0, 0, size, g.color ?? 'ink') : undefined;
     const w = m ? m.w : textW(g.s, size), up = m ? m.up : size * 0.75, dn = m ? m.down : size * 0.22, r = (g.r ?? 6) + 5;
     const d = g.dir ?? [1, -1]; const L = Math.hypot(...d) || 1; let best: any, cost = 1e9;
-    for (const [i, a] of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI].entries()) for (const far of [1, 1.9]) {
+    for (const [i, a] of [0, 0.6, -0.6, 1.2, -1.2, 1.9, -1.9, 2.6, -2.6, Math.PI].entries()) for (const far of [1, 1.9, 3.4]) {
       const ux = (d[0] * Math.cos(a) - d[1] * Math.sin(a)) / L, uy = (d[0] * Math.sin(a) + d[1] * Math.cos(a)) / L;
       const cx = g.x + ux * (r * far + w / 2 * Math.abs(ux)), cy = g.y + uy * (r * far + (up + dn) / 2 * Math.abs(uy)); const b: [number, number, number, number] = [cx - w / 2, cy - (up + dn) / 2, w, up + dn];
       let c = i * 3 + (far - 1) * 9; for (const u of used) { const ox = Math.min(b[0] + b[2], u[0] + u[2]) - Math.max(b[0], u[0]), oy = Math.min(b[1] + b[3], u[1] + u[3]) - Math.max(b[1], u[1]); if (ox > -3 && oy > -2) c += 60 + Math.max(0, ox) * Math.max(0, oy); }

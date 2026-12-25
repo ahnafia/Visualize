@@ -19,12 +19,14 @@ const doc = mathjax.document('', {
 });
 const cache = new Map<string, TexBox>();
 
+/** Colour commands do not work inside \\text: close the text around them. */
+export const outOfText = (s: string): string => { let o = ''; for (let i = 0; ;) { const j = s.indexOf('\\text{', i); if (j < 0) return o + s.slice(i); let k = j + 5, d = 0; do { if (s[k] === '\\') k++; else if (s[k] === '{') d++; else if (s[k] === '}') d--; k++; } while (d && k < s.length); o += s.slice(i, j); const t = s.slice(j, k); o += t.includes('\\textcolor') ? t.replace(/\\textcolor\{([\w#]+)\}\{([^{}]*)\}/g, '}\\textcolor{$1}{\\text{$2}}\\text{').replace(/\\text\{\}/g, '') : t; i = k; } };
 /** All units are em. y grows downward and the baseline is 0. Never throws: bad TeX comes back with `error` set. */
 export function typeset(src: string): TexBox {
   const hit = cache.get(src); if (hit) return hit;
   let r: TexBox;
   try {
-    const svg = adaptor.firstChild(doc.convert(src, { display: true, em: 16, ex: 8, containerWidth: 1e6 }) as any) as any;
+    const svg = adaptor.firstChild(doc.convert(outOfText(src), { display: true, em: 16, ex: 8, containerWidth: 1e6 }) as any) as any;
     const vb = String(adaptor.getAttribute(svg, 'viewBox')).split(/\s+/).map(Number);
     const glyphs: Glyph[] = []; const seen: Record<string, number> = {};
     const walk = (n: any, x: number, y: number, sx: number, sy: number, part?: string, color?: string) => {

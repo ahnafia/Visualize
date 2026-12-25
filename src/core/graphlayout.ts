@@ -34,7 +34,23 @@ function connected(ns: GN[], es: GE[], dir: 'right' | 'down', gapRank: number | 
   const pos = new Map<string, Pt>(); let m = 0; best.forEach((l, r) => { const w = Math.max(0, ...l.map(ms)); for (const n of l) pos.set(n, H ? { x: m + w / 2, y: C.get(n)! } : { x: C.get(n)!, y: m + w / 2 }); m += w + (Array.isArray(gapRank) ? gapRank[r] ?? 90 : gapRank); });
   return { pos, bends: new Map([...chain].map(([i, c]) => [i, c.map(d => pos.get(d)!)])) };
 }
-export function circle(ns: GN[], r?: number): Map<string, Pt> { const R = r ?? Math.max(110, (ns.reduce((s, n) => s + Math.hypot(n.w, n.h) + 26, 0)) / (2 * Math.PI)); return new Map(ns.map((n, i) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / ns.length; return [n.id, { x: R * Math.cos(a) * 1.12, y: R * Math.sin(a) }]; })); }
+/** The longest loop that can be followed along the arrows, starting from its earliest node. */
+export function loop(ns: GN[], es: GE[]): string[] | undefined {
+  const out = new Map<string, string[]>(ns.map(n => [n.id, []])); for (const e of es) if (e.from !== e.to && out.has(e.to)) out.get(e.from)?.push(e.to); const at = new Map(ns.map((n, i) => [n.id, i])); let best: string[] = [], left = 30000;
+  for (const n of ns) { const path = [n.id], on = new Set(path); const go = (u: string) => { if (left-- < 0) return; for (const v of out.get(u)!) { if (v === n.id && path.length > best.length) best = [...path]; if (on.has(v) || at.get(v)! < at.get(n.id)!) continue; path.push(v); on.add(v); go(v); path.pop(); on.delete(v); } }; go(n.id); }
+  return best.length >= 3 ? best : undefined;
+}
+/** A cycle drawn as one: the loop itself is the ring, in order, and everything else stands outside it, next to what it touches. */
+export function ring(ns: GN[], es: GE[], gap = 26): Map<string, Pt> {
+  const l = loop(ns, es); if (!l) return circle(ns, undefined, gap); const by = new Map(ns.map(n => [n.id, n])); const pos = circle(l.map(i => by.get(i)!), undefined, gap); const R = Math.max(...[...pos.values()].map(p => Math.hypot(p.x, p.y))); let rest = ns.filter(n => !pos.has(n.id));
+  while (rest.length) {
+    const near = (n: GN) => es.flatMap(e => (e.from === n.id && pos.has(e.to) ? [pos.get(e.to)!] : e.to === n.id && pos.has(e.from) ? [pos.get(e.from)!] : [])); const n = rest.find(x => near(x).length) ?? rest[0]; rest = rest.filter(x => x !== n); const N = near(n); const sx = N.reduce((s, p) => s + p.x, 0), sy = N.reduce((s, p) => s + p.y, 0); const a0 = N.length ? (Math.hypot(sx, sy) > 1 ? Math.atan2(sy, sx) : Math.atan2(N[0].y, N[0].x)) : Math.PI / 2; let put: Pt | undefined;
+    for (let k = 0; k < 6 && !put; k++) for (const da of [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95, 1.4, -1.4]) { const r = R + 70 + k * 60 + (Math.abs(Math.cos(a0 + da)) * n.w) / 2; const p = { x: r * 1.12 * Math.cos(a0 + da), y: r * Math.sin(a0 + da) }; if ([...pos].every(([i, q]) => Math.abs(p.x - q.x) > (n.w + by.get(i)!.w) / 2 + 26 || Math.abs(p.y - q.y) > (n.h + by.get(i)!.h) / 2 + 26)) { put = p; break; } }
+    pos.set(n.id, put ?? { x: 0, y: R + 80 + pos.size * 60 });
+  }
+  return pos;
+}
+export function circle(ns: GN[], r?: number, gap = 26): Map<string, Pt> { const R = r ?? Math.max(110, (ns.reduce((s, n) => s + Math.hypot(n.w, n.h) + gap, 0)) / (2 * Math.PI)); return new Map(ns.map((n, i) => { const a = -Math.PI / 2 + (2 * Math.PI * i) / ns.length; return [n.id, { x: R * Math.cos(a) * 1.12, y: R * Math.sin(a) }]; })); }
 export function radial(ns: GN[], hub: string): Map<string, Pt> { const rest = ns.filter(n => n.id !== hub); const m = circle(rest, Math.max(170, (rest.reduce((s, n) => s + Math.hypot(n.w, n.h) + 16, 0)) / (2 * Math.PI) + 20)); m.set(hub, { x: 0, y: 0 }); return m; }
 export function force(ns: GN[], es: GE[]): Map<string, Pt> {
   const p = circle(ns); const id = ns.map(n => n.id); const K = 60 + ns.reduce((s, n) => s + n.w, 0) / ns.length;

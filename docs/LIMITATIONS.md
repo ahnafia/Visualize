@@ -2,7 +2,7 @@
 
 ## Never tested
 
-- **Claude has never answered.** No key was available during development. The request code, streaming parser, repair, cancellation and stale-result handling are tested with a scripted stand-in only. How good the plans are, how fast they arrive and what they cost are unknown. This is the largest risk: everything outside the built-in subjects depends on it. First thing to do with a key: `npm run eval -- --model`. The same holds for **Luminal**: the address answers and rejects a wrong key as expected, and nothing beyond that has been seen.
+- **The Claude API with a key, and Luminal, have never answered.** No key was available. Claude has planned real lecture sentences, but only through a signed-in Claude Code (`CHALK_PROVIDER=claude-code`): the first drawing usually came 1 to 3 seconds after the sentence, and detailed figures took up to 12. The other two providers share its prompt, parser and repair, which are otherwise tested with a scripted stand-in.
 - **No real classroom, professor or student** has used it. No evidence that it helps learning.
 - **Speech**: nine clips and one 70-second lecture, synthetic voices only, added noise at 10–15 dB. No real accents, lecture-hall echo, chatter or hours of continuous use.
 - **The Docker image and compose file** were not built. The same build steps were run by hand.

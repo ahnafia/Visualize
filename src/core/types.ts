@@ -20,6 +20,7 @@ export interface TypeDef {
   /** Pure function of its context. Same input, same marks. */
   draw?(c: DrawCtx): Drawing;
   drawOn?(c: Kid & { frame: Frame; get: DrawCtx['get'] }): Mark[];
+  /** What it shows, in words, when drawn inside another object. */ tell?(c: Kid): string;
   /** seconds of playable time when drawn inside another object */ durOn?(out: any): number;
   /** `out` is a set of plain numbers that can be interpolated: in-between frames are drawn exactly, not morphed */ tween?: boolean;
   /** For drawings that play out step by step: the time from which `after` differs from `before`. Playback goes on from there instead of starting over. */ resume?(before: any, after: any): number | undefined;

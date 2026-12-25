@@ -27,6 +27,10 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 With a key: `cp .env.example .env`, put it after `ANTHROPIC_API_KEY=`, and restart. The panel's Share tab says whether the planner is on and what it has cost. The default planner model requires 30-day data retention; if your organisation has zero retention, set `CHALK_MODEL` to one that allows it.
 
+### Your own Claude sign-in, without a key
+
+If the `claude` program ([Claude Code](https://code.claude.com/docs)) is installed and signed in on the machine that runs Chalk, set `CHALK_PROVIDER=claude-code`. Drawings then count against your own Claude usage. Chalk runs it without tools, settings or MCP servers, so a lecture can only ever become board operations. It is meant for your own lectures; for a server other people use, use an API key.
+
 ### Luminal instead of Claude
 
 Put `LUMINAL_API_KEY` in `.env`. Claude is used when both are configured, unless `CHALK_PROVIDER=luminal`. Set `LUMINAL_MODEL` to a fast model from your Luminal account; the default is the example name from their site and may be slow. This was tested against a local stand-in only, never with a real key.
@@ -59,7 +63,8 @@ Built in: linear algebra, calculus and 3D surfaces, probability, neural networks
 | Rendering | 60 frames a second in headless Chromium |
 | Three hours, nothing erased, 371 objects | p99 66 ms per sentence at the end |
 | Held-out wording and concepts, no planner | 74/100; every one of the 14 unfamiliar concepts needs the planner |
-| **Free-form speech through Claude** | **Never run: there was no key during development** |
+| Free-form speech through a signed-in Claude Code | Run on scripted lectures: usually 1 to 3 s to the first drawing, detailed figures up to 12 s |
+| **Free-form speech with an Anthropic or Luminal key** | **Never run: there was no key during development** |
 
 Details: `bench/results.json`, `evals/results/`. Read [LIMITATIONS](docs/LIMITATIONS.md) before relying on it.
 
