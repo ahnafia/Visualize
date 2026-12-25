@@ -59,7 +59,7 @@ defineType({
       const at = (a: number, b: number, d = 0): [number, number] => { const u = nx(a), v = ny(b), w = nz(d); const rx = u * C - v * Sn, ry = u * Sn + v * C; return [cx + rx * S, cy - (w * cp + ry * sp) * S]; };
       F = { at, dims: 3, x, y, z, plot: clip, depth: (a, b, d) => { const u = nx(a), v = ny(b); return (u * Sn + v * C) * cp - nz(d) * sp; }, carry: out.M && (v => N.matVec(out.M, v)) };
     }
-    const mk: Mark[] = []; const zb = three ? z[0] : 0; const sx = niceStep(x[1] - x[0], three ? 6 : 9), sy = niceStep(y[1] - y[0], three ? 6 : equal ? Math.min(((y[1] - y[0]) / (x[1] - x[0])) * 9, H / 44) : 6);
+    const mk: Mark[] = []; const zb = three ? z[0] : 0; const sx = niceStep(x[1] - x[0], three ? 6 : 9), sy = niceStep(y[1] - y[0], three ? 6 : equal ? Math.min(((y[1] - y[0]) / (x[1] - x[0])) * 9, H / 62) : 6);
     const id = out.M; const gridc: Color = 'faint';
     if (p.grid) {
       const lines = (tag: string, o: any, T?: (v: number[]) => number[], ext = 1) => {
