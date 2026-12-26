@@ -8,7 +8,7 @@ import { history, pointing } from './context.ts';
 
 export interface Usage { model?: string; input: number; output: number; cacheRead: number; cacheWrite: number; usd: number }
 export interface ModelRequest { system: string; prompt: string; tier: 'plan' | 'quick'; signal: AbortSignal; onText: (delta: string) => void }
-/** Any language model. Implementations: src/server/claude.ts (API), src/client/sample.ts (claude.ai artifact), and scripted ones in tests. */
+/** Any language model. Implementations: src/server/chat.ts (any OpenAI-style service), src/server/command.ts (any program), src/server/claude.ts and claude-code.ts, src/client/sample.ts (hosted page), and scripted ones in tests. */
 export interface Model { name: string; stream(r: ModelRequest): Promise<{ usage?: Usage; stopped?: string }> }
 
 export const SYSTEM = (): string => `You draw for a university instructor while they speak. A transcript arrives in pieces; you decide what the shared board should show and answer with board operations. Students see the board the moment you write each line, so the first line should be the most useful one.

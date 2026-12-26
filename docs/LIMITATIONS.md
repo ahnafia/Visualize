@@ -2,7 +2,7 @@
 
 ## Never tested
 
-- **The Claude API with a key, and Luminal, have never answered.** No key was available. Claude has planned real lecture sentences, but only through a signed-in Claude Code (`CHALK_PROVIDER=claude-code`): the first drawing usually came 1 to 3 seconds after the sentence, and detailed figures took up to 12. The other two providers share its prompt, parser and repair, which are otherwise tested with a scripted stand-in.
+- **Only Claude has planned drawings, and only through a signed-in Claude Code.** The Claude API with a key, Luminal, other services, local models and other makers' agents have never answered: no key was available. They share the prompt and parser, and their connections are tested with stand-ins ([MODELS](MODELS.md)). Claude has planned real lecture sentences, with `CHALK_PROVIDER=claude-code`: the first drawing usually came 1 to 3 seconds after the sentence, and detailed figures took up to 12.
 - **No real classroom, professor or student** has used it. No evidence that it helps learning.
 - **Speech**: nine clips and one 70-second lecture, synthetic voices only, added noise at 10–15 dB. No real accents, lecture-hall echo, chatter or hours of continuous use.
 - **The Docker image and compose file** were not built. The same build steps were run by hand.

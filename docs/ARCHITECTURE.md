@@ -5,7 +5,7 @@ microphone ─► server worker: two recognisers ─► partial / final text
                                                     │
                                               Conductor (src/lang)
               immediate │ interpreter: grammar + references, ~1 ms
-              semantic  │ planner: Claude streams operations, one JSON per line
+              semantic  │ planner: a model streams operations, one JSON per line
               background│ guesses about the next sentence, tested on a private fork
                                                     │ operations
                                               Board (src/core)
@@ -46,7 +46,7 @@ At most one plan runs at a time; sentences that arrive meanwhile are planned tog
 | `src/lang` | Text to operations: normalising, references, grammar, subjects, planner prompt and parser, Conductor. |
 | `src/render` | Canvas stage, camera, morphing, 3D, text and mathematics. |
 | `src/client` | Interface, sessions (server or in-browser), microphone, exports. |
-| `src/server` | Rooms, sockets, storage, speech worker, Claude, Luminal. |
+| `src/server` | Rooms, sockets, storage, speech worker, connections to models ([MODELS](MODELS.md)). |
 | `evals`, `bench`, `tests` | See below. |
 
 Four rules hold for every subject, and `tests/laws.test.ts` checks them on generated boards, screens and drawings instead of examples:

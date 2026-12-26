@@ -19,21 +19,19 @@ npm start         # http://localhost:4173
 
 ### Turning on free-form speech
 
-Chalk works without any account for the subjects it has built in. To let it draw things nobody programmed, it needs Claude:
+Chalk works without any account for the subjects it has built in. To let it draw things nobody programmed, connect a language model. Any will do that reads and writes text. Copy `.env.example` to `.env`, fill in one of these, and restart:
 
 ```bash
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+# a hosted service, a gateway, or a model on your own machine (OpenAI-style address)
+CHALK_BASE_URL=http://localhost:11434/v1
+CHALK_MODEL=name-of-the-model
+CHALK_API_KEY=            # if it needs one
+
+# or any command-line agent that prints its answer, with its tools switched off
+CHALK_COMMAND=my-agent --print --no-tools
 ```
 
-With a key: `cp .env.example .env`, put it after `ANTHROPIC_API_KEY=`, and restart. The panel's Share tab says whether the planner is on and what it has cost. The default planner model requires 30-day data retention; if your organisation has zero retention, set `CHALK_MODEL` to one that allows it.
-
-### Your own Claude sign-in, without a key
-
-If the `claude` program ([Claude Code](https://code.claude.com/docs)) is installed and signed in on the machine that runs Chalk, set `CHALK_PROVIDER=claude-code`. Drawings then count against your own Claude usage. Chalk runs it without tools, settings or MCP servers, so a lecture can only ever become board operations. It is meant for your own lectures; for a server other people use, use an API key.
-
-### Luminal instead of Claude
-
-Put `LUMINAL_API_KEY` in `.env`. Claude is used when both are configured, unless `CHALK_PROVIDER=luminal`. Set `LUMINAL_MODEL` to a fast model from your Luminal account; the default is the example name from their site and may be slow. This was tested against a local stand-in only, never with a real key.
+Claude, Claude Code and Luminal have ready-made connections. [Using any model or agent](docs/MODELS.md) has all settings and shows how to measure whether a model is good enough. So far only Claude models have been measured. The panel's Share tab says whether the planner is on.
 
 ## Using it
 
@@ -64,7 +62,7 @@ Built in: linear algebra, calculus and 3D surfaces, probability, neural networks
 | Three hours, nothing erased, 371 objects | p99 66 ms per sentence at the end |
 | Held-out wording and concepts, no planner | 74/100; every one of the 14 unfamiliar concepts needs the planner |
 | Free-form speech through a signed-in Claude Code | Run on scripted lectures: usually 1 to 3 s to the first drawing, detailed figures up to 12 s |
-| **Free-form speech with an Anthropic or Luminal key** | **Never run: there was no key during development** |
+| **Free-form speech with any other model, or with an API key** | **Never run: there was no key during development** |
 
 Details: `bench/results.json`, `evals/results/`. Read [LIMITATIONS](docs/LIMITATIONS.md) and [PROBLEMS](docs/PROBLEMS.md) before relying on it.
 
@@ -73,9 +71,9 @@ Details: `bench/results.json`, `evals/results/`. Read [LIMITATIONS](docs/LIMITAT
 ```bash
 npm run dev          # reloads the server
 npm test             # logic, server and drawing-regression tests
-npm run eval         # scored cases; add  -- --model  to include the planner (costs money)
+npm run eval         # scored cases; add  -- --model  to include the planner (may cost money)
 npm run bench        # all measurements; -- --core, --long, --server, --speech or --browser for one part
 npm run build:standalone   # the whole board as one HTML file
 ```
 
-[Architecture](docs/ARCHITECTURE.md) · [The board language](docs/IR.md) · [Adding a subject](docs/EXTENDING.md) · [Why it teaches the way it does](docs/PEDAGOGY.md) · [Deploying](docs/DEPLOY.md) · [Cost](docs/COST.md) · [Limitations](docs/LIMITATIONS.md)
+[Any model or agent](docs/MODELS.md) · [Architecture](docs/ARCHITECTURE.md) · [The board language](docs/IR.md) · [Adding a subject](docs/EXTENDING.md) · [Why it teaches the way it does](docs/PEDAGOGY.md) · [Deploying](docs/DEPLOY.md) · [Cost](docs/COST.md) · [Limitations](docs/LIMITATIONS.md) · [For coding agents](AGENTS.md)
